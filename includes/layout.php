@@ -18,6 +18,7 @@ function layout_start(string $title, string $active = ''): void
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="assets/css/style.css">
         <link rel="stylesheet" href="assets/css/brand.css">
+        <link rel="stylesheet" href="assets/css/gold-theme.css">
     </head>
     <body>
     <div class="app-shell">

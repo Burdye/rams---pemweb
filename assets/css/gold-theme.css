@@ -1,0 +1,14 @@
+.button-primary,.nav-link.active{color:#211900}
+.button-primary:hover,.nav-link.active:hover{color:#211900}
+.stat-card .stat-icon{width:auto;height:auto;border-radius:0;background:transparent!important;box-shadow:none;font-size:24px;margin:0 0 7px}
+.focus-icon,.panel-icon,.review-badge,.publication-symbol,.streak-icon,.icon-button,.menu-toggle,.hero-award{background:transparent!important;border:0;border-color:transparent;box-shadow:none;backdrop-filter:none;border-radius:0}
+.focus-icon,.panel-icon,.review-badge,.publication-symbol,.streak-icon,.icon-button,.menu-toggle{width:auto;height:auto;padding:0}
+.panel-icon{color:#171819}
+.empty-state>span{width:auto;height:auto;border-radius:0;background:transparent!important}
+.input-wrap>span svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stat-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;align-content:center;column-gap:12px;padding:19px 21px;min-height:132px}
+.stat-card .stat-icon{grid-column:2;grid-row:1 / span 2;align-self:center;justify-self:end;margin:0;font-size:25px}
+.stat-card .stat-label{grid-column:1;grid-row:1;align-self:end}
+.stat-card .stat-value{grid-column:1;grid-row:2;margin-top:3px}
+.stat-card .stat-note{grid-column:1;grid-row:3;margin-top:5px}
+.stat-card .stat-spark{display:none}
