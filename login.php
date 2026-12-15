@@ -1,0 +1,20 @@
+<?php
+require_once __DIR__ . '/includes/app.php';
+if (current_user()) go('dashboard.php');
+$notice = take_flash();
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verify_csrf();
+    $email = mb_strtolower(post('email'));
+    $account = db_one('SELECT id_pengguna,nama_lengkap,nomor_identitas,surel,kata_sandi,peran FROM pengguna WHERE surel = ?', 's', [$email]);
+    if ($account && password_verify(post('password'), $account['kata_sandi'])) {
+        session_regenerate_id(true);
+        unset($account['kata_sandi']);
+        $_SESSION['user'] = $account;
+        go('dashboard.php');
+    }
+    $error = 'Email atau kata sandi tidak cocok.';
+}
+?>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Masuk · RAMS</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/brand.css"></head>
+<body class="auth-body"><div class="auth-frame"><aside class="auth-aside"><a class="brand brand-light" href="login.php"><img class="brand-logo" src="https://cdn.undiksha.ac.id/wp-content/uploads/2021/12/27081301/logo-undiksha.png" alt="Logo Universitas Pendidikan Ganesha"><span><b>RAMS</b><small>Recognition & Achievement<br>Management System</small></span></a><div class="auth-aside-copy"><span class="eyebrow">RAYAKAN SETIAP LANGKAH</span><h1>Prestasi hari ini, inspirasi esok hari.</h1><p>Kelola pencapaian akademik dan nonakademik dalam satu ruang.</p><div class="auth-glow"></div></div><div class="auth-aside-foot">Recognition and Achievement Management System</div></aside><main class="auth-main"><div class="auth-card"><span class="auth-symbol">✦</span><div class="eyebrow">SELAMAT DATANG KEMBALI</div><h2>Masuk ke RAMS</h2><p class="muted">Lanjutkan perjalanan prestasimu.</p><?php if ($notice): ?><div class="alert alert-<?= e($notice['type']) ?>"><span>✓</span><?= e($notice['message']) ?></div><?php endif; ?><?php if ($error): ?><div class="alert alert-error"><span>!</span><?= e($error) ?></div><?php endif; ?><form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><label>Email<span class="input-wrap"><span>✉</span><input type="email" name="email" placeholder="nama@kampus.ac.id" required autocomplete="email" value="<?= e($_POST['email'] ?? '') ?>"></span></label><label>Kata sandi<span class="input-wrap"><span>⌑</span><input type="password" name="password" placeholder="Masukkan kata sandi" required autocomplete="current-password"><button type="button" class="password-toggle" data-password-toggle>lihat</button></span></label><div class="form-inline"><label class="check-label"><input type="checkbox" name="remember"> Ingat saya</label><span class="hint">Akses aman untuk civitas kampus</span></div><button class="button button-primary button-wide" type="submit">Masuk <span>→</span></button></form><div class="auth-foot">Belum memiliki akun? <a href="register.php">Daftar sebagai mahasiswa</a></div><div class="auth-foot auth-note">Akun Tim Media dibuat oleh pengelola RAMS.</div></div></main></div><script src="assets/js/app.js" defer></script></body></html>
