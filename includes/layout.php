@@ -22,7 +22,7 @@ function layout_start(string $title, string $active = ''): void
     <body>
     <div class="app-shell">
         <aside class="sidebar" id="sidebar">
-            <a class="brand" href="dashboard.php"><img class="brand-logo" src="https://cdn.undiksha.ac.id/wp-content/uploads/2021/12/27081301/logo-undiksha.png" alt="Logo Universitas Pendidikan Ganesha"><span><b>RAMS</b><small>Recognition & Achievement<br>Management System</small></span></a>
+            <a class="brand" href="dashboard.php"><img class="brand-logo" src="assets/images/logo-sistem-informasi.png" alt="Logo Sistem Informasi Universitas Pendidikan Ganesha"><span><b>RAMS</b><small>Recognition & Achievement<br>Management System</small></span></a>
             <div class="profile-mini"><span class="avatar"><?= e(initials($user['nama_lengkap'] ?? 'RAMS')) ?></span><span><b><?= e($user['nama_lengkap'] ?? '') ?></b><small><?= is_media() ? 'Tim Media' : 'Mahasiswa' ?></small></span><i class="online-dot"></i></div>
             <div class="nav-caption">MENU <?= is_media() ? 'MEDIA' : 'MAHASISWA' ?></div>
             <nav class="side-nav">
