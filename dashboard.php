@@ -113,11 +113,9 @@ layout_start($title, 'dashboard.php');
             </a>
         </div>
         <div class="hero-art">
-            <div class="hero-sun"></div>
+            <img class="hero-logo" src="assets/images/logo-sistem-informasi.png" alt="">
             <div class="hero-ring ring-one"></div>
             <div class="hero-ring ring-two"></div>
-            <div class="hero-award">✓</div>
-            <div class="hero-sticker">RAMS<br><small>2026</small></div>
         </div>
         <span class="hero-number">0<?= $media ? '2' : '1' ?></span>
     </section>

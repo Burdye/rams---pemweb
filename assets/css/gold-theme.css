@@ -13,7 +13,7 @@
     font-size:24px;
     margin:0 0 7px
 }
-.focus-icon,.panel-icon,.review-badge,.publication-symbol,.streak-icon,.icon-button,.menu-toggle,.hero-award {
+.focus-icon,.panel-icon,.review-badge,.publication-symbol,.streak-icon,.icon-button,.menu-toggle {
     background:transparent!important;
     border:0;
     border-color:transparent;
@@ -429,6 +429,23 @@
     stroke-width:1.8;
     stroke-linecap:round;
     stroke-linejoin:round
+}
+.hero-logo {
+    mix-blend-mode:multiply;
+    opacity:.9;
+    filter:drop-shadow(18px 26px 24px rgba(0,0,0,.34)) saturate(1.25) brightness(1.08);
+    transform:perspective(760px) rotateY(-25deg) rotateX(11deg) rotateZ(-10deg) scale(1.2,1.08);
+    transform-origin:center
+}
+@media(max-width:1120px) {
+    .hero-logo {
+        transform:perspective(760px) rotateY(-23deg) rotateX(9deg) rotateZ(-9deg) scale(1.15,1.05)
+    }
+}
+@media(max-width:660px) {
+    .hero-logo {
+        transform:perspective(650px) rotateY(-20deg) rotateX(8deg) rotateZ(-9deg) scale(1.1,1.04)
+    }
 }
 .dashboard-footer {
     display:flex;

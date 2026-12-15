@@ -525,21 +525,26 @@ button {
     top:0;
     bottom:0;
     width:43%;
-    pointer-events:none
+    pointer-events:none;
+    perspective:900px;
+    transform-style:preserve-3d
 }
-.hero-sun {
+.hero-logo {
     position:absolute;
-    width:270px;
-    height:270px;
-    border-radius:50%;
-    background:radial-gradient(circle at 35% 34%,#ffc26b 0,#f5bd11 47%,#8e6500 76%);
-    filter:drop-shadow(0 0 42px rgba(241,180,11,.45));
+    z-index:1;
+    width:350px;
+    height:350px;
+    background:transparent;
     right:7%;
-    top:24px;
-    opacity:.82
+    top:-12px;
+    opacity:.82;
+    object-fit:cover;
+    border-radius:50%;
+    transform-style:preserve-3d
 }
 .hero-ring {
     position:absolute;
+    z-index:2;
     border:1px solid rgba(255,227,203,.35);
     border-radius:50%;
     transform:rotate(-28deg)
@@ -556,42 +561,6 @@ button {
     right:7%;
     top:123px;
     transform:rotate(24deg)
-}
-.hero-award {
-    position:absolute;
-    right:39%;
-    top:40%;
-    width:78px;
-    height:78px;
-    border:1px solid rgba(255,255,255,.4);
-    border-radius:22px;
-    background:rgba(255,230,150,.16);
-    backdrop-filter:blur(6px);
-    display:grid;
-    place-items:center;
-    font-size:44px;
-    color:#fff2d8;
-    transform:rotate(-9deg);
-    box-shadow:0 12px 30px rgba(55,14,5,.14)
-}
-.hero-sticker {
-    position:absolute;
-    right:4%;
-    top:27%;
-    transform:rotate(7deg);
-    padding:16px 20px;
-    border:1px solid rgba(255,255,255,.34);
-    border-radius:13px;
-    background:rgba(46,19,11,.28);
-    backdrop-filter:blur(7px);
-    font:800 16px Manrope,sans-serif;
-    color:#fff4eb
-}
-.hero-sticker small {
-    font-size:9px;
-    font-weight:600;
-    color:#ffd0b3;
-    letter-spacing:.15em
 }
 .hero-number {
     position:absolute;
@@ -2047,13 +2016,10 @@ button {
         width:39%;
         right:0
     }
-    .hero-sun {
-        width:220px;
-        height:220px;
+    .hero-logo {
+        width:260px;
+        height:260px;
         top:34px
-    }
-    .hero-sticker {
-        right:-3%
     }
     .focus-card {
         padding:20px
@@ -2249,24 +2215,11 @@ button {
         width:42%;
         opacity:.8
     }
-    .hero-sun {
+    .hero-logo {
         width:180px;
         height:180px;
         right:-2%;
         top:55px
-    }
-    .hero-award {
-        width:54px;
-        height:54px;
-        font-size:30px;
-        right:34%;
-        top:43%
-    }
-    .hero-sticker {
-        font-size:11px;
-        padding:10px 12px;
-        right:-10%;
-        top:34%
     }
     .focus-card {
         min-height:0;
