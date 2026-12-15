@@ -1,53 +1,183 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const sidebar = document.querySelector('#sidebar');
-  document.querySelector('[data-menu-toggle]')?.addEventListener('click', () => sidebar?.classList.toggle('is-open'));
-  document.querySelectorAll('[data-dismiss]').forEach((button) => button.addEventListener('click', () => button.closest('.alert')?.remove()));
-  document.querySelectorAll('[data-password-toggle]').forEach((button) => button.addEventListener('click', () => {
-    const input = button.parentElement.querySelector('input');
-    if (!input) return;
-    input.type = input.type === 'password' ? 'text' : 'password';
-    button.textContent = input.type === 'password' ? 'lihat' : 'sembunyi';
-  }));
+document.addEventListener('DOMContentLoaded', initializeApp);
 
+function initializeApp() {
+  initializeSidebar();
+  initializeAlerts();
+  initializePasswordToggles();
+  initializeSubcategoryOptions();
+  initializeReviewForms();
+  initializeConfirmationForms();
+  initializeUserMenu();
+}
+
+function initializeSidebar() {
+  const sidebar = document.querySelector('#sidebar');
+  const menuToggle = document.querySelector('[data-menu-toggle]');
+
+  if (!menuToggle) return;
+
+  menuToggle.addEventListener('click', function toggleSidebar() {
+    if (sidebar) sidebar.classList.toggle('is-open');
+  });
+}
+
+function initializeAlerts() {
+  const dismissButtons = document.querySelectorAll('[data-dismiss]');
+
+  dismissButtons.forEach(function addDismissHandler(button) {
+    button.addEventListener('click', function dismissAlert() {
+      const alert = button.closest('.alert');
+      if (alert) alert.remove();
+    });
+  });
+}
+
+function initializePasswordToggles() {
+  const passwordButtons = document.querySelectorAll('[data-password-toggle]');
+
+  passwordButtons.forEach(function addPasswordHandler(button) {
+    button.addEventListener('click', function togglePassword() {
+      const input = button.parentElement.querySelector('input');
+      if (!input) return;
+
+      input.type = input.type === 'password' ? 'text' : 'password';
+      button.textContent = input.type === 'password' ? 'lihat' : 'sembunyi';
+    });
+  });
+}
+
+function initializeSubcategoryOptions() {
   const categories = {
-    akademik: ['Kompetisi pemrograman', 'Karya tulis ilmiah', 'Olimpiade', 'Desain UI/UX', 'Penghargaan makalah terbaik', 'Inovasi'],
-    nonakademik: ['Olahraga', 'Seni dan budaya', 'Kewirausahaan', 'Kepemimpinan', 'Minat dan bakat'],
+    akademik: [
+      'Kompetisi pemrograman',
+      'Karya tulis ilmiah',
+      'Olimpiade',
+      'Desain UI/UX',
+      'Penghargaan makalah terbaik',
+      'Inovasi',
+    ],
+    nonakademik: [
+      'Olahraga',
+      'Seni dan budaya',
+      'Kewirausahaan',
+      'Kepemimpinan',
+      'Minat dan bakat',
+    ],
   };
+
   const category = document.querySelector('#category');
   const subcategory = document.querySelector('#subcategory');
-  const updateSubcategory = () => {
+
+  function updateSubcategory() {
     if (!category || !subcategory) return;
+
     const selected = subcategory.dataset.current || subcategory.value;
     subcategory.replaceChildren(new Option('Pilih subkategori', ''));
-    (categories[category.value] || []).forEach((item) => subcategory.add(new Option(item, item, false, item === selected)));
-    subcategory.dataset.current = '';
-  };
-  category?.addEventListener('change', updateSubcategory);
-  if (category && subcategory) updateSubcategory();
 
-  document.querySelectorAll('[data-review-form]').forEach((form) => {
-    const pubs = form.querySelector('[data-publication-fields]');
-    const reject = form.querySelector('[data-rejection-field]');
-    const note = form.querySelector('[data-rejection-note]');
-    const urls = [...form.querySelectorAll('[data-pub-url]')];
+    const options = categories[category.value] || [];
+    options.forEach(function addSubcategory(item) {
+      const option = new Option(item, item, false, item === selected);
+      subcategory.add(option);
+    });
+
+    subcategory.dataset.current = '';
+  }
+
+  if (category) category.addEventListener('change', updateSubcategory);
+  if (category && subcategory) updateSubcategory();
+}
+
+function initializeReviewForms() {
+  const reviewForms = document.querySelectorAll('[data-review-form]');
+
+  reviewForms.forEach(function initializeReviewForm(form) {
+    const publications = form.querySelector('[data-publication-fields]');
+    const rejectionField = form.querySelector('[data-rejection-field]');
+    const rejectionNote = form.querySelector('[data-rejection-note]');
+    const urls = Array.from(form.querySelectorAll('[data-pub-url]'));
     const date = form.querySelector('[data-pub-date]');
-    const updateDecision = () => {
-      const choice = form.querySelector('[name="keputusan"]:checked')?.value;
-      const isPublish = choice === 'terbit';
-      const isReject = choice === 'tolak';
-      if (pubs) pubs.hidden = !isPublish;
-      if (reject) reject.hidden = !isReject;
-      urls.forEach((field) => field.required = isPublish && field === urls[0]);
-      const selects = [...(pubs?.querySelectorAll('select') || [])];
-      selects.forEach((field) => field.required = isPublish && field === selects[0]);
+
+    function updateDecision() {
+      const choice = form.querySelector('[name="keputusan"]:checked');
+      const decision = choice ? choice.value : undefined;
+      const isPublish = decision === 'terbit';
+      const isReject = decision === 'tolak';
+
+      if (publications) publications.hidden = !isPublish;
+      if (rejectionField) rejectionField.hidden = !isReject;
+
+      urls.forEach(function updateUrlRequirement(field) {
+        field.required = isPublish && field === urls[0];
+      });
+
+      const selects = publications
+        ? Array.from(publications.querySelectorAll('select'))
+        : [];
+
+      selects.forEach(function updateSelectRequirement(field) {
+        field.required = isPublish && field === selects[0];
+      });
+
       if (date) date.required = isPublish;
-      if (note) note.required = isReject;
-    };
-    form.querySelectorAll('[data-decision]').forEach((radio) => radio.addEventListener('change', updateDecision));
+      if (rejectionNote) rejectionNote.required = isReject;
+    }
+
+    const decisionInputs = form.querySelectorAll('[data-decision]');
+    decisionInputs.forEach(function addDecisionHandler(radio) {
+      radio.addEventListener('change', updateDecision);
+    });
+
     updateDecision();
   });
+}
 
-  document.querySelectorAll('form[data-confirm]').forEach((form) => form.addEventListener('submit', (event) => {
-    if (!window.confirm(form.dataset.confirm)) event.preventDefault();
-  }));
-});
+function initializeConfirmationForms() {
+  const confirmationForms = document.querySelectorAll('form[data-confirm]');
+
+  confirmationForms.forEach(function addConfirmationHandler(form) {
+    form.addEventListener('submit', confirmFormSubmission);
+  });
+}
+
+function confirmFormSubmission(event) {
+  const form = event.currentTarget;
+
+  if (!window.confirm(form.dataset.confirm)) {
+    event.preventDefault();
+  }
+}
+
+function initializeUserMenu() {
+  const toggle = document.querySelector('[data-user-menu-toggle]');
+  const menu = document.querySelector('[data-user-menu]');
+
+  if (!toggle || !menu) return;
+
+  function closeMenu() {
+    menu.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleMenu() {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+    menu.hidden = isOpen;
+    toggle.setAttribute('aria-expanded', String(!isOpen));
+  }
+
+  function closeMenuOnOutsideClick(event) {
+    if (!menu.contains(event.target) && !toggle.contains(event.target)) {
+      closeMenu();
+    }
+  }
+
+  function closeMenuOnEscape(event) {
+    if (event.key !== 'Escape') return;
+
+    closeMenu();
+    toggle.focus();
+  }
+
+  toggle.addEventListener('click', toggleMenu);
+  document.addEventListener('click', closeMenuOnOutsideClick);
+  document.addEventListener('keydown', closeMenuOnEscape);
+}

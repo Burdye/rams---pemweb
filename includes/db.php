@@ -20,28 +20,39 @@ function db_stmt(string $sql, string $types = '', array $params = []): mysqli_st
 {
     global $db;
     $stmt = $db->prepare($sql);
+
     if ($types !== '') {
         $refs = [];
-        foreach ($params as $key => &$value) $refs[$key] = &$value;
+
+        foreach ($params as $key => &$value) {
+            $refs[$key] = &$value;
+        }
+
         $stmt->bind_param($types, ...$refs);
     }
+
     $stmt->execute();
     return $stmt;
 }
 
 function db_all(string $sql, string $types = '', array $params = []): array
 {
-    return db_stmt($sql, $types, $params)->get_result()->fetch_all(MYSQLI_ASSOC);
+    $result = db_stmt($sql, $types, $params)->get_result();
+
+    return $result->fetch_all(MYSQLI_ASSOC);
 }
 
 function db_one(string $sql, string $types = '', array $params = []): ?array
 {
-    $row = db_stmt($sql, $types, $params)->get_result()->fetch_assoc();
+    $result = db_stmt($sql, $types, $params)->get_result();
+    $row = $result->fetch_assoc();
+
     return $row ?: null;
 }
 
 function db_exec(string $sql, string $types = '', array $params = []): int
 {
     $stmt = db_stmt($sql, $types, $params);
+
     return $stmt->affected_rows;
 }
