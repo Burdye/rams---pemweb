@@ -42,26 +42,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="auth-body">
     <div class="auth-frame">
         <aside class="auth-aside">
-            <a class="brand brand-light" href="login.php">
-                <img class="brand-logo" src="assets/images/logo-sistem-informasi.png" alt="Logo Sistem Informasi Universitas Pendidikan Ganesha">
-                <span>
-                    <b>RAMS</b>
-                    <small>Sistem Informasi Prestasi<br>Mahasiswa</small>
-                </span>
-            </a>
-            <div class="auth-aside-copy">
-                <span class="eyebrow">SISTEM INFORMASI PRESTASI MAHASISWA</span>
-                <h1>Sistem Informasi Prestasi Mahasiswa</h1>
-                <p>Masuk untuk mengelola pengajuan dan memantau status pemeriksaan prestasi.</p>
-                <div class="auth-glow"></div>
+            <div class="auth-logo-stage">
+                <span class="auth-orbit"></span>
+                <span class="auth-orbit auth-orbit-wide"></span>
+                <img class="auth-logo-mark" src="assets/images/logo-sistem-informasi.png" alt="Logo Sistem Informasi Universitas Pendidikan Ganesha">
             </div>
-            <div class="auth-aside-foot">Sistem Informasi Prestasi Mahasiswa</div>
+            <div class="auth-aside-copy">
+                <span class="eyebrow">UNIVERSITAS PENDIDIKAN GANESHA</span>
+                <h1>Sistem Informasi Prestasi Mahasiswa</h1>
+                <p>Pengajuan prestasi dan pencatatan publikasi mahasiswa.</p>
+            </div>
         </aside>
 
         <main class="auth-main">
             <div class="auth-card">
                 <div class="eyebrow">SELAMAT DATANG KEMBALI</div>
-                <h2>Masuk</h2>
+                <h2>Masuk ke RAMS</h2>
                 <p class="muted">Masukkan email dan kata sandi untuk melanjutkan.</p>
 
                 <?php if ($notice): ?>

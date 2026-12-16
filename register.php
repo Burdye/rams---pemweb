@@ -54,20 +54,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="auth-body">
     <div class="auth-frame">
         <aside class="auth-aside">
-            <a class="brand brand-light" href="login.php">
-                <img class="brand-logo" src="assets/images/logo-sistem-informasi.png" alt="Logo Sistem Informasi Universitas Pendidikan Ganesha">
-                <span>
-                    <b>RAMS</b>
-                    <small>Sistem Informasi Prestasi<br>Mahasiswa</small>
-                </span>
-            </a>
-            <div class="auth-aside-copy">
-                <span class="eyebrow">PENDAFTARAN MAHASISWA</span>
-                <h1>Pendaftaran akun mahasiswa</h1>
-                <p>Isi data berikut untuk membuat akun dan menggunakan sistem RAMS.</p>
-                <div class="auth-glow"></div>
+            <div class="auth-logo-stage">
+                <span class="auth-orbit"></span>
+                <span class="auth-orbit auth-orbit-wide"></span>
+                <img class="auth-logo-mark" src="assets/images/logo-sistem-informasi.png" alt="Logo Sistem Informasi Universitas Pendidikan Ganesha">
             </div>
-            <div class="auth-aside-foot">Sistem Informasi Prestasi Mahasiswa</div>
+            <div class="auth-aside-copy">
+                <span class="eyebrow">UNIVERSITAS PENDIDIKAN GANESHA</span>
+                <h1>Pencatatan Prestasi Mahasiswa</h1>
+                <p>Ajukan dan pantau prestasi akademik maupun nonakademik melalui RAMS.</p>
+            </div>
         </aside>
 
         <main class="auth-main">

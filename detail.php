@@ -108,7 +108,8 @@ layout_start('Detail Pengajuan', 'submissions.php');
                 <p><?= nl2br(e($row['deskripsi'])) ?></p>
                 <?php if ($row['tautan_bukti']): ?>
                     <a class="external-link" href="<?= e($row['tautan_bukti']) ?>" target="_blank" rel="noopener">
-                        ↗ Lihat tautan bukti
+                        <span>Buka tautan bukti ↗</span>
+                        <small class="external-link-url"><?= e($row['tautan_bukti']) ?></small>
                     </a>
                 <?php endif; ?>
             </div>

@@ -564,11 +564,14 @@ button {
 }
 .hero-number {
     position:absolute;
+    z-index:4;
     right:23px;
     bottom:15px;
-    color:rgba(255,255,255,.14);
+    color:rgba(255,255,255,.34);
     font:800 50px Manrope,sans-serif;
-    letter-spacing:-.09em
+    letter-spacing:-.09em;
+    text-shadow:0 2px 8px rgba(36,30,12,.18);
+    pointer-events:none
 }
 .focus-card {
     min-height:280px;
@@ -1394,11 +1397,20 @@ button {
     margin:0
 }
 .external-link {
-    display:inline-block;
+    display:inline-flex;
+    flex-direction:column;
+    gap:3px;
     margin-top:12px;
     color:#9b7300;
     font-size:10px;
     font-weight:700
+}
+.external-link-url {
+    max-width:100%;
+    color:#77797d;
+    font-size:9px;
+    font-weight:400;
+    overflow-wrap:anywhere
 }
 .student-credit {
     border-top:1px solid #eeece9;

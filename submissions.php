@@ -132,6 +132,7 @@ layout_start($media ? 'Daftar Pengajuan' : 'Daftar Pengajuan', 'submissions.php'
                         <th>Prestasi</th>
                         <?php if ($media): ?>
                             <th>Mahasiswa</th>
+                            <th>Bukti pendukung</th>
                         <?php endif; ?>
                         <th>Kategori / tingkat</th>
                         <th>Tanggal acara</th>
@@ -151,6 +152,15 @@ layout_start($media ? 'Daftar Pengajuan' : 'Daftar Pengajuan', 'submissions.php'
                             </td>
                             <?php if ($media): ?>
                                 <td><?= e($row['nama_lengkap']) ?></td>
+                                <td>
+                                    <?php if ($row['tautan_bukti']): ?>
+                                        <a class="table-action" href="<?= e($row['tautan_bukti']) ?>" target="_blank" rel="noopener">
+                                            Buka bukti ↗
+                                        </a>
+                                    <?php else: ?>
+                                        <span class="table-secondary">—</span>
+                                    <?php endif; ?>
+                                </td>
                             <?php endif; ?>
                             <td>
                                 <span class="tag tag-neutral"><?= e(ucfirst($row['kategori'])) ?></span>
