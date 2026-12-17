@@ -14,10 +14,12 @@ verify_csrf();
 $action = post('action');
 $uid = (int)current_user()['id_pengguna'];
 $media = is_media();
-$subcategories = category_subcategories();
+global $db;
 
 switch ($action) {
     case 'save_application': {
+        $subcategories = category_subcategories();
+
         if ($media) {
             http_response_code(403);
             exit('Aksi ini hanya tersedia untuk mahasiswa.');
@@ -128,7 +130,7 @@ switch ($action) {
             ]
         );
 
-        $newId = (int)$GLOBALS['db']->insert_id;
+        $newId = (int)mysqli_insert_id($db);
         flash('success', 'Pengajuan berhasil dikirim dan menunggu pemeriksaan Tim Media.');
         go('detail.php?id=' . $newId);
     }
@@ -215,10 +217,8 @@ switch ($action) {
             go('detail.php?id=' . $id);
         }
 
-        global $db;
-
         try {
-            $db->begin_transaction();
+            mysqli_begin_transaction($db);
             $row = db_one(
                 'SELECT status FROM pengajuan WHERE id_pengajuan = ? FOR UPDATE',
                 'i',
@@ -226,7 +226,7 @@ switch ($action) {
             );
 
             if (!$row || $row['status'] !== 'terkirim') {
-                $db->rollback();
+                mysqli_rollback($db);
                 flash('error', 'Pengajuan ini sudah diproses atau tidak ditemukan.');
                 go('submissions.php');
             }
@@ -252,9 +252,9 @@ switch ($action) {
                 'si',
                 [$decision, $id]
             );
-            $db->commit();
+            mysqli_commit($db);
         } catch (Throwable $e) {
-            $db->rollback();
+            mysqli_rollback($db);
             throw $e;
         }
 

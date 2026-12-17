@@ -20,11 +20,6 @@ function e(mixed $value): string
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
-function url(string $path = ''): string
-{
-    return $path === '' ? 'index.php' : $path;
-}
-
 function current_user(): ?array
 {
     return $_SESSION['user'] ?? null;

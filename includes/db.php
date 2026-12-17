@@ -9,8 +9,8 @@ $dbName = 'rams';
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 try {
-    $db = new mysqli($dbHost, $dbUser, $dbPass, $dbName);
-    $db->set_charset('utf8mb4');
+    $db = mysqli_connect($dbHost, $dbUser, $dbPass, $dbName);
+    mysqli_set_charset($db, 'utf8mb4');
 } catch (mysqli_sql_exception $e) {
     http_response_code(500);
     exit('Koneksi database gagal. Periksa pengaturan pada includes/db.php dan impor database/rams.sql.');
@@ -19,7 +19,7 @@ try {
 function db_stmt(string $sql, string $types = '', array $params = []): mysqli_stmt
 {
     global $db;
-    $stmt = $db->prepare($sql);
+    $stmt = mysqli_prepare($db, $sql);
 
     if ($types !== '') {
         $refs = [];
@@ -28,24 +28,33 @@ function db_stmt(string $sql, string $types = '', array $params = []): mysqli_st
             $refs[$key] = &$value;
         }
 
-        $stmt->bind_param($types, ...$refs);
+        mysqli_stmt_bind_param($stmt, $types, ...$refs);
     }
 
-    $stmt->execute();
+    mysqli_stmt_execute($stmt);
     return $stmt;
 }
 
 function db_all(string $sql, string $types = '', array $params = []): array
 {
-    $result = db_stmt($sql, $types, $params)->get_result();
+    $stmt = db_stmt($sql, $types, $params);
+    $result = mysqli_stmt_get_result($stmt);
+    $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
 
-    return $result->fetch_all(MYSQLI_ASSOC);
+    mysqli_free_result($result);
+    mysqli_stmt_close($stmt);
+
+    return $rows;
 }
 
 function db_one(string $sql, string $types = '', array $params = []): ?array
 {
-    $result = db_stmt($sql, $types, $params)->get_result();
-    $row = $result->fetch_assoc();
+    $stmt = db_stmt($sql, $types, $params);
+    $result = mysqli_stmt_get_result($stmt);
+    $row = mysqli_fetch_assoc($result);
+
+    mysqli_free_result($result);
+    mysqli_stmt_close($stmt);
 
     return $row ?: null;
 }
@@ -53,6 +62,8 @@ function db_one(string $sql, string $types = '', array $params = []): ?array
 function db_exec(string $sql, string $types = '', array $params = []): int
 {
     $stmt = db_stmt($sql, $types, $params);
+    $affectedRows = mysqli_stmt_affected_rows($stmt);
+    mysqli_stmt_close($stmt);
 
-    return $stmt->affected_rows;
+    return $affectedRows;
 }

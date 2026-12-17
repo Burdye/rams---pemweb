@@ -1,6 +1,6 @@
 # RAMS
 
-Recognition and Achievement Management System untuk pendataan prestasi mahasiswa dan pencatatan publikasi Tim Media. Aplikasi dibuat menggunakan PHP tanpa framework dan MySQLi, mengikuti spesifikasi `RAMS_Final_Project.pdf`. Tata letak memakai komposisi dashboard dari screenshot CampusHub dengan palet kuning keemasan, panel gelap, dan kartu ringkasan.
+Recognition and Achievement Management System untuk pendataan prestasi mahasiswa dan pencatatan publikasi Tim Media. Aplikasi dibuat menggunakan PHP tanpa framework, koneksi `mysqli_connect`, dan prepared statements, mengikuti spesifikasi `RAMS_Final_Project.pdf`. Tata letak memakai komposisi dashboard dari screenshot CampusHub dengan palet kuning keemasan, panel gelap, dan kartu ringkasan.
 
 ## Kebutuhan
 
