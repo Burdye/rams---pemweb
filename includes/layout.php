@@ -13,7 +13,6 @@ function nav_icon(string $name): string
         'report' => '<path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/>',
         'people' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 7M17 14a5.5 5.5 0 0 1 4.5 5.5"/>',
         'logout' => '<path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M14 16l4-4-4-4M8 12h10"/>',
-        'settings' => '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4 1.4-1.1A7 7 0 0 1 7 13l-1.8-.3V9.9L7 9.6a7 7 0 0 1 .7-1.8L6.3 6.7l1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 .7 1.8l1.8.3v2.8l-1.8.3a7 7 0 0 1-.7 1.8Z"/>',
         'bell' => '<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
         'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
         'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
@@ -106,12 +105,6 @@ function layout_start(string $title, string $active = ''): void
                 </div>
 
                 <div class="top-actions">
-                    <button type="button" class="icon-button" aria-label="Notifikasi">
-                        <?= nav_icon('bell') ?>
-                        <span class="notification-dot"></span>
-                    </button>
-                    <span class="top-divider"></span>
-
                     <div class="user-menu-wrap">
                         <button
                             class="top-user user-menu-toggle"
@@ -139,10 +132,6 @@ function layout_start(string $title, string $active = ''): void
                             <a class="user-menu-link" role="menuitem" href="profile.php">
                                 <span><?= nav_icon('user') ?></span>
                                 Profil dan keamanan
-                            </a>
-                            <a class="user-menu-link" role="menuitem" href="settings.php">
-                                <span><?= nav_icon('settings') ?></span>
-                                Pengaturan
                             </a>
                             <div class="menu-version">
                                 <span>Versi aplikasi</span>

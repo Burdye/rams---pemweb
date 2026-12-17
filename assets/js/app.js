@@ -8,6 +8,42 @@ function initializeApp() {
   initializeReviewForms();
   initializeConfirmationForms();
   initializeUserMenu();
+  initializeCreateStaffDialog();
+}
+
+function initializeCreateStaffDialog() {
+  const dialog = document.querySelector('[data-create-staff-dialog]');
+  const openButton = document.querySelector('[data-open-create-staff]');
+  const closeButton = document.querySelector('[data-close-create-staff]');
+
+  if (!dialog) return;
+
+  function openDialog() {
+    if (!dialog.open) dialog.showModal();
+
+    const firstField = dialog.querySelector('input:not([type="hidden"])');
+    if (firstField) firstField.focus();
+  }
+
+  if (openButton) {
+    openButton.addEventListener('click', openDialog);
+  }
+
+  if (closeButton) {
+    closeButton.addEventListener('click', function closeCreateStaffDialog() {
+      dialog.close();
+    });
+  }
+
+  dialog.addEventListener('click', function closeOnBackdrop(event) {
+    if (event.target === dialog) dialog.close();
+  });
+
+  dialog.addEventListener('close', function returnFocusToTrigger() {
+    if (openButton) openButton.focus();
+  });
+
+  if (window.location.hash === `#${dialog.id}`) openDialog();
 }
 
 function initializeSidebar() {

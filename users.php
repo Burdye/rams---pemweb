@@ -32,7 +32,7 @@ layout_start('Pengguna', 'users.php');
         <h1>Kelola pengguna</h1>
         <p class="page-subtitle">Daftar akun mahasiswa dan Tim Media yang terdaftar pada sistem.</p>
     </div>
-    <a class="button button-primary" href="#buat-akun">＋ Tambah Tim Media</a>
+    <button class="button button-primary" type="button" data-open-create-staff aria-haspopup="dialog" aria-controls="buat-akun">＋ Tambah Tim Media</button>
 </div>
 
 <div class="stats-grid user-stats">
@@ -94,36 +94,39 @@ layout_start('Pengguna', 'users.php');
         </div>
     </section>
 
-    <form class="panel create-staff" id="buat-akun" action="action.php" method="post">
-        <div class="panel-heading">
+    <dialog class="create-staff-dialog" id="buat-akun" aria-labelledby="create-staff-title" data-create-staff-dialog>
+        <div class="create-staff-dialog-head">
             <div class="panel-title">
-                <span class="panel-icon panel-icon-orange">＋</span>
+                <span class="panel-icon panel-icon-orange" aria-hidden="true">＋</span>
                 <div>
-                    <h3>Tambah akun Tim Media</h3>
+                    <h2 id="create-staff-title">Tambah akun Tim Media</h2>
                     <p>Akun ini memiliki akses untuk memeriksa pengajuan dan mengelola publikasi.</p>
                 </div>
             </div>
+            <button class="create-staff-dialog-close" type="button" data-close-create-staff aria-label="Tutup dialog">×</button>
         </div>
-        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-        <input type="hidden" name="action" value="create_media">
-        <div class="form-stack">
-            <label class="field">
-                Nama lengkap
-                <input class="input" name="nama_lengkap" required maxlength="150" placeholder="Nama petugas">
-            </label>
-            <label class="field">
-                Email
-                <input class="input" type="email" name="email" required maxlength="150" placeholder="media@kampus.ac.id">
-            </label>
-            <label class="field">
-                Kata sandi awal
-                <input class="input" type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter">
-            </label>
-        </div>
-        <button class="button button-primary button-wide" type="submit">
-            Buat akun <span>→</span>
-        </button>
-    </form>
+        <form class="create-staff-form" action="action.php" method="post">
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+            <input type="hidden" name="action" value="create_media">
+            <div class="form-stack">
+                <label class="field">
+                    Nama lengkap
+                    <input class="input" name="nama_lengkap" required maxlength="150" placeholder="Nama petugas">
+                </label>
+                <label class="field">
+                    Email
+                    <input class="input" type="email" name="email" required maxlength="150" placeholder="media@kampus.ac.id">
+                </label>
+                <label class="field">
+                    Kata sandi awal
+                    <input class="input" type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter">
+                </label>
+            </div>
+            <button class="button button-primary button-wide" type="submit">
+                Buat akun <span>→</span>
+            </button>
+        </form>
+    </dialog>
 </div>
 
 <section class="panel student-directory">
