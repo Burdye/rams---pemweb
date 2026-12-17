@@ -1,3 +1,4 @@
+-- Membuat database dan tabel utama untuk aplikasi RAMS.
 CREATE DATABASE IF NOT EXISTS rams CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE rams;
 

@@ -1,4 +1,5 @@
 <?php
+// Menampilkan dan memperbarui profil pengguna.
 require_once __DIR__ . '/includes/app.php';
 require_once __DIR__ . '/includes/layout.php';
 require_login();

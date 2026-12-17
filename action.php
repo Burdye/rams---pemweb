@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+// Memproses aksi formulir seperti pengajuan, pemeriksaan, dan pembaruan profil.
 require_once __DIR__ . '/includes/app.php';
 require_login();
 

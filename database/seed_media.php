@@ -1,5 +1,5 @@
 <?php
-// Jalankan sekali melalui CLI: php database/seed_media.php "Nama Petugas" email@kampus.ac.id
+// Membuat akun awal Tim Media melalui CLI: php database/seed_media.php "Nama Petugas" email@kampus.ac.id
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     exit("Jalankan skrip ini dari terminal.\n");

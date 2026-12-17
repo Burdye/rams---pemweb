@@ -1,4 +1,5 @@
 <?php
+// Menampilkan formulir untuk membuat atau memperbaiki pengajuan.
 require_once __DIR__ . '/includes/app.php';
 require_once __DIR__ . '/includes/layout.php';
 require_login();

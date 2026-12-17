@@ -1,4 +1,5 @@
 <?php
+// Menampilkan detail pengajuan dan riwayat pemeriksaannya.
 require_once __DIR__ . '/includes/app.php';
 require_once __DIR__ . '/includes/layout.php';
 require_login();

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+// Membuka koneksi MySQL dan menyediakan helper query prepared statement.
 $dbHost = '127.0.0.1';
 $dbUser = 'root';
 $dbPass = '@Ya24Mi05Ka26';

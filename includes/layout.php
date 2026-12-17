@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+// Menyediakan kerangka halaman, navigasi, dan notifikasi aplikasi.
 function nav_icon(string $name): string
 {
     $icons = [

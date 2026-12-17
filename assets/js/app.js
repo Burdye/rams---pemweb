@@ -1,3 +1,4 @@
+// Mengatur interaksi antarmuka seperti menu, notifikasi, dan formulir.
 document.addEventListener('DOMContentLoaded', initializeApp);
 
 function initializeApp() {

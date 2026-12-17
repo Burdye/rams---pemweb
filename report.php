@@ -1,4 +1,5 @@
 <?php
+// Menampilkan rekap pengajuan untuk Tim Media.
 require_once __DIR__ . '/includes/app.php';
 require_once __DIR__ . '/includes/layout.php';
 require_media();

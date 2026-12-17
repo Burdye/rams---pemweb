@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+// Menyediakan sesi, autentikasi, validasi, dan helper umum aplikasi.
 date_default_timezone_set('Asia/Makassar');
 
 if (session_status() !== PHP_SESSION_ACTIVE) {

@@ -1,4 +1,5 @@
 <?php
+// Menangani pendaftaran akun mahasiswa.
 require_once __DIR__ . '/includes/app.php';
 
 if (current_user()) {
