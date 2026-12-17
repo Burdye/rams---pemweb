@@ -17,13 +17,9 @@ Recognition and Achievement Management System untuk pendataan prestasi mahasiswa
    ```
 
 2. Sesuaikan host, nama pengguna, kata sandi, dan nama database di `includes/db.php`.
-3. Buat akun Tim Media pertama melalui terminal dari direktori proyek:
+3. Untuk membuat akun Tim Media pertama, gunakan contoh SQL yang dikomentari di bagian akhir `database/rams.sql`. Buat hash kata sandi terlebih dahulu, ganti nilai contoh, lalu jalankan perintah `INSERT` secara manual.
 
-   ```sh
-   php database/seed_media.php "Nama Petugas" media@kampus.ac.id
-   ```
-
-   Skrip membuat kata sandi sementara acak dan menampilkannya sekali di terminal. Pendaftaran melalui halaman web hanya membuat akun mahasiswa.
+   Pendaftaran melalui halaman web hanya membuat akun mahasiswa.
 
 4. Jalankan server PHP bawaan untuk penggunaan lokal:
 

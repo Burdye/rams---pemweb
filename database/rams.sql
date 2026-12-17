@@ -58,3 +58,9 @@ CREATE TABLE IF NOT EXISTS publikasi (
   CONSTRAINT fk_publikasi_pengajuan FOREIGN KEY (id_pengajuan) REFERENCES pengajuan(id_pengajuan) ON DELETE RESTRICT,
   CONSTRAINT fk_publikasi_penerbit FOREIGN KEY (id_penerbit) REFERENCES pengguna(id_pengguna) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Contoh akun Tim Media pertama. Jalankan manual setelah membuat hash kata sandi:
+-- php -r "echo password_hash('kata-sandi', PASSWORD_DEFAULT), PHP_EOL;"
+-- Ganti <hash-kata-sandi> dengan hasil perintah di atas, lalu jalankan INSERT ini:
+-- INSERT INTO pengguna (nama_lengkap, surel, kata_sandi, peran)
+-- VALUES ('Nama Petugas', 'media@kampus.ac.id', '<hash-kata-sandi>', 'media');
