@@ -194,12 +194,25 @@ button {
 }
 .sidebar-promo {
     position:relative;
+    display:block;
     overflow:hidden;
     border-radius:16px;
     padding:17px 16px 16px;
     margin:18px 0 15px;
     background:linear-gradient(155deg,#342807 0%,#5d4600 55%,#d69f00 100%);
-    min-height:200px
+    min-height:200px;
+    color:#fff;
+    text-decoration:none;
+    transition:transform .2s ease,box-shadow .2s ease
+}
+.sidebar-promo:hover {
+    color:#fff;
+    transform:translateY(-2px);
+    box-shadow:0 12px 25px rgba(0,0,0,.2)
+}
+.sidebar-promo:focus-visible {
+    outline:3px solid #f1b40b;
+    outline-offset:3px
 }
 .sidebar-promo:after {
     content:"";
@@ -253,7 +266,18 @@ button {
     background:#fff;
     color:#171819;
     font-size:15px;
-    margin-top:13px
+    margin-top:13px;
+    transition:transform .2s ease
+}
+.sidebar-promo:hover .promo-arrow,
+.sidebar-promo:focus-visible .promo-arrow {
+    transform:translate(2px,-2px)
+}
+@media(prefers-reduced-motion:reduce) {
+    .sidebar-promo,
+    .promo-arrow {
+        transition:none
+    }
 }
 .logout-link {
     border-top:1px solid rgba(255,255,255,.08);

@@ -81,13 +81,19 @@ function layout_start(string $title, string $active = ''): void
             </nav>
 
             <div class="sidebar-spacer"></div>
-            <div class="sidebar-promo">
+            <a
+                class="sidebar-promo"
+                href="<?= is_media() ? 'submissions.php?status=terkirim' : 'application_form.php' ?>"
+                aria-label="<?= is_media() ? 'Tinjau pengajuan prestasi' : 'Ajukan prestasi baru' ?>"
+            >
                 <div class="promo-orbit"></div>
                 <span class="eyebrow">SISTEM INFORMASI</span>
-                <h3>Sistem Informasi Prestasi</h3>
-                <p>Pendataan dan pemantauan prestasi mahasiswa.</p>
-                <span class="promo-arrow">↗</span>
-            </div>
+                <h3><?= is_media() ? 'Tinjau Pengajuan' : 'Tambah Prestasi' ?></h3>
+                <p><?= is_media()
+                    ? 'Periksa pengajuan dan catat informasi publikasinya.'
+                    : 'Kirim prestasi akademik atau nonakademik.' ?></p>
+                <span class="promo-arrow" aria-hidden="true">↗</span>
+            </a>
 
             <a class="nav-link logout-link" href="logout.php">
                 <span class="nav-icon"><?= nav_icon('logout') ?></span>
