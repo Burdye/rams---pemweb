@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', initializeApp);
 function initializeApp() {
   initializeSidebar();
   initializeAlerts();
+  initializeDashboardFilters();
   initializePasswordToggles();
   initializeSubcategoryOptions();
   initializeReviewForms();
@@ -86,6 +87,17 @@ function dismissToast(alert) {
   window.setTimeout(function removeAlert() {
     alert.remove();
   }, 200);
+}
+
+function initializeDashboardFilters() {
+  const filters = document.querySelectorAll('[data-submit-on-change]');
+
+  filters.forEach(function submitDashboardFilterOnChange(select) {
+    select.addEventListener('change', function submitDashboardFilter() {
+      const form = select.closest('form');
+      if (form) form.requestSubmit();
+    });
+  });
 }
 
 function initializePasswordToggles() {

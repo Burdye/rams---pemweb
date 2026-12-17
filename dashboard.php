@@ -5,6 +5,13 @@ require_login();
 
 $user = current_user();
 $media = is_media();
+$period = get('periode', '7');
+$period = in_array($period, ['7', '30', '90'], true) ? $period : '7';
+$summaryStatus = get('status_ringkasan', 'semua');
+$summaryStatus = in_array($summaryStatus, ['semua', 'terkirim', 'terbit', 'tolak'], true)
+    ? $summaryStatus
+    : 'semua';
+$periodDays = (int)$period;
 
 if ($media) {
     $counts = array_column(
@@ -49,32 +56,57 @@ if ($media) {
 $weeklySql = $media
     ? 'SELECT DATE(dibuat_pada) AS hari, COUNT(*) AS jumlah
         FROM pengajuan
-        WHERE dibuat_pada >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+        WHERE dibuat_pada >= DATE_SUB(CURDATE(), INTERVAL ' . ($periodDays - 1) . ' DAY)
         GROUP BY DATE(dibuat_pada)'
     : 'SELECT DATE(dibuat_pada) AS hari, COUNT(*) AS jumlah
         FROM pengajuan
         WHERE id_pengguna = ?
-            AND dibuat_pada >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+            AND dibuat_pada >= DATE_SUB(CURDATE(), INTERVAL ' . ($periodDays - 1) . ' DAY)
         GROUP BY DATE(dibuat_pada)';
 $weeklyTypes = $media ? '' : 'i';
 $weeklyParams = $media ? [] : [$user['id_pengguna']];
 $weekly = db_all($weeklySql, $weeklyTypes, $weeklyParams);
 
-$weekMap = [];
-foreach ($weekly as $row) {
-    $weekMap[$row['hari']] = (int)$row['jumlah'];
+$periodStart = new DateTimeImmutable('today -' . ($periodDays - 1) . ' days');
+$weekLabels = [];
+$weekValues = array_fill(0, 7, 0);
+
+for ($i = 0; $i < 7; $i++) {
+    $startOffset = (int)ceil($i * $periodDays / 7);
+    $weekLabels[] = $periodDays === 7
+        ? $periodStart->modify("+$startOffset days")->format('D')
+        : $periodStart->modify("+$startOffset days")->format('j M');
 }
 
-$weekLabels = [];
-$weekValues = [];
-
-for ($i = 6; $i >= 0; $i--) {
-    $day = date('Y-m-d', strtotime("-$i days"));
-    $weekLabels[] = date('D', strtotime($day));
-    $weekValues[] = $weekMap[$day] ?? 0;
+foreach ($weekly as $row) {
+    $rowDate = new DateTimeImmutable($row['hari']);
+    $dayOffset = (int)$periodStart->diff($rowDate)->format('%r%a');
+    if ($dayOffset >= 0 && $dayOffset < $periodDays) {
+        $bucket = min(6, (int)floor($dayOffset * 7 / $periodDays));
+        $weekValues[$bucket] += (int)$row['jumlah'];
+    }
 }
 
 $maxWeek = max(1, max($weekValues));
+$statusOptions = [
+    'terkirim' => ['label' => 'Terkirim', 'class' => 'dot-yellow'],
+    'terbit' => ['label' => 'Terbit', 'class' => 'dot-green'],
+    'tolak' => ['label' => 'Ditolak', 'class' => 'dot-rose'],
+];
+$visibleStatuses = $summaryStatus === 'semua'
+    ? $statusOptions
+    : [$summaryStatus => $statusOptions[$summaryStatus]];
+$distributionTotal = 0;
+foreach ($visibleStatuses as $status => $option) {
+    $visibleStatuses[$status]['count'] = (int)($counts[$status] ?? 0);
+    $distributionTotal += $visibleStatuses[$status]['count'];
+}
+$sentPercent = $distributionTotal
+    ? round(((int)($counts['terkirim'] ?? 0) / $distributionTotal) * 100)
+    : 0;
+$publishedPercent = $distributionTotal
+    ? round(((int)($counts['terbit'] ?? 0) / $distributionTotal) * 100)
+    : 0;
 layout_start($title, 'dashboard.php');
 ?>
 <div class="dashboard-top">
@@ -188,10 +220,17 @@ layout_start($title, 'dashboard.php');
                 <span class="panel-icon">◷</span>
                 <div>
                     <h3>Aktivitas pengajuan</h3>
-                    <p>Pengajuan baru dalam 7 hari terakhir</p>
+                    <p>Pengajuan baru dalam <?= e($period) ?> hari terakhir</p>
                 </div>
             </div>
-            <span class="select-chip">7 hari <b>⌄</b></span>
+            <form class="dashboard-filter" method="get" data-dashboard-filter-form>
+                <input type="hidden" name="status_ringkasan" value="<?= e($summaryStatus) ?>">
+                <select class="select-chip" name="periode" aria-label="Rentang aktivitas" data-submit-on-change>
+                    <option value="7" <?= $period === '7' ? 'selected' : '' ?>>7 hari</option>
+                    <option value="30" <?= $period === '30' ? 'selected' : '' ?>>30 hari</option>
+                    <option value="90" <?= $period === '90' ? 'selected' : '' ?>>90 hari</option>
+                </select>
+            </form>
         </div>
         <div class="chart-area">
             <div class="chart-y">
@@ -214,7 +253,7 @@ layout_start($title, 'dashboard.php');
         </div>
         <div class="chart-foot">
             <span><i class="legend-dot"></i> Jumlah pengajuan</span>
-            <span><?= array_sum($weekValues) ?> dalam 7 hari</span>
+            <span><?= array_sum($weekValues) ?> dalam <?= e($period) ?> hari</span>
         </div>
     </section>
 
@@ -224,25 +263,35 @@ layout_start($title, 'dashboard.php');
                 <span class="panel-icon">◈</span>
                 <div>
                     <h3>Ringkasan status</h3>
-                    <p>Komposisi semua pengajuan</p>
+                    <p><?= $summaryStatus === 'semua'
+                        ? 'Komposisi semua pengajuan'
+                        : 'Komposisi pengajuan ' . strtolower(status_label($summaryStatus)) ?></p>
                 </div>
             </div>
-            <span class="select-chip">Semua <b>⌄</b></span>
+            <form class="dashboard-filter" method="get" data-dashboard-filter-form>
+                <input type="hidden" name="periode" value="<?= e($period) ?>">
+                <select class="select-chip" name="status_ringkasan" aria-label="Filter ringkasan status" data-submit-on-change>
+                    <option value="semua" <?= $summaryStatus === 'semua' ? 'selected' : '' ?>>Semua</option>
+                    <?php foreach ($statusOptions as $status => $option): ?>
+                        <option value="<?= e($status) ?>" <?= $summaryStatus === $status ? 'selected' : '' ?>><?= e($option['label']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </form>
         </div>
         <div class="donut-wrap">
             <div
                 class="donut"
-                style="--a:<?= $total ? round(((int)($counts['terkirim'] ?? 0) / $total) * 100) : 0 ?>;--b:<?= $total ? round(((int)($counts['terbit'] ?? 0) / $total) * 100) : 0 ?>"
+                style="--a:<?= $sentPercent ?>;--b:<?= $publishedPercent ?>;<?= $distributionTotal ? '' : 'background:#f1efed;' ?>"
             >
                 <div>
-                    <b><?= $total ?></b>
-                    <small>Total</small>
+                    <b><?= $distributionTotal ?></b>
+                    <small><?= $summaryStatus === 'semua' ? 'Total' : 'Pengajuan' ?></small>
                 </div>
             </div>
             <div class="donut-legend">
-                <span><i class="legend-dot dot-yellow"></i>Terkirim <b><?= (int)($counts['terkirim'] ?? 0) ?></b></span>
-                <span><i class="legend-dot dot-green"></i>Terbit <b><?= (int)($counts['terbit'] ?? 0) ?></b></span>
-                <span><i class="legend-dot dot-rose"></i>Ditolak <b><?= (int)($counts['tolak'] ?? 0) ?></b></span>
+                <?php foreach ($visibleStatuses as $option): ?>
+                    <span><i class="legend-dot <?= e($option['class']) ?>"></i><?= e($option['label']) ?> <b><?= $option['count'] ?></b></span>
+                <?php endforeach; ?>
             </div>
         </div>
         <div class="distribution-foot">Data diperbarui otomatis setiap ada perubahan.</div>
