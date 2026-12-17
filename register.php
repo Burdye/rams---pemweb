@@ -54,23 +54,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="auth-body">
     <div class="auth-frame">
         <aside class="auth-aside">
-            <div class="auth-logo-stage">
-                <span class="auth-orbit"></span>
-                <span class="auth-orbit auth-orbit-wide"></span>
-                <img class="auth-logo-mark" src="assets/images/logo-sistem-informasi.png" alt="Logo Sistem Informasi Universitas Pendidikan Ganesha">
+            <img class="auth-geometric-art" src="assets/images/auth-geometric-art.svg" alt="" aria-hidden="true">
+            <div class="auth-gallery-heading">
+                <span>CAPAIAN MAHASISWA</span>
+                <p>Prestasi mahasiswa Universitas Pendidikan Ganesha.</p>
             </div>
-            <div class="auth-aside-copy">
-                <span class="eyebrow">UNIVERSITAS PENDIDIKAN GANESHA</span>
-                <h1>Pencatatan Prestasi Mahasiswa</h1>
-                <p>Ajukan dan pantau prestasi akademik maupun nonakademik melalui RAMS.</p>
+            <div class="auth-achievement-gallery">
+                <figure class="auth-achievement auth-achievement-one">
+                    <img src="assets/images/auth-achievement-finalist.jpg" alt="Poster capaian mahasiswa sebagai Top 30 Finalis IYEEA 2026">
+                </figure>
+                <figure class="auth-achievement auth-achievement-two">
+                    <img src="assets/images/auth-achievement-research.jpg" alt="Poster capaian mahasiswa dengan Gold Medal dan Best Presentation pada YESC 2026">
+                </figure>
             </div>
         </aside>
 
         <main class="auth-main">
+            <a class="auth-form-brand" href="login.php" aria-label="RAMS">
+                <img src="assets/images/logo-sistem-informasi.png" alt="">
+                <span>RAMS</span>
+            </a>
             <div class="auth-card">
-                <div class="eyebrow">AKUN MAHASISWA</div>
-                <h2>Buat akun RAMS</h2>
-                <p class="muted">Lengkapi data berikut untuk mendaftar.</p>
+                <div class="auth-intro">
+                    <h1>Buat akun mahasiswa</h1>
+                    <p>Daftar untuk mulai mencatat dan memantau prestasi mahasiswa.</p>
+                </div>
 
                 <?php if ($error): ?>
                     <div class="alert alert-error">
@@ -79,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 <?php endif; ?>
 
-                <form method="post" class="form-stack">
+                <form method="post" class="auth-form-stack">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
                     <label>
@@ -102,15 +110,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </span>
                     </label>
 
-                    <button class="button button-primary button-wide" type="submit">
-                        Buat akun <span>→</span>
-                    </button>
+                    <button class="button button-primary button-wide" type="submit">Daftar</button>
                 </form>
-
-                <div class="auth-foot">
-                    Sudah memiliki akun? <a href="login.php">Masuk</a>
-                </div>
+                <div class="auth-account-switch">Sudah memiliki akun? <a href="login.php">Masuk</a></div>
             </div>
+
+            <footer class="auth-copyright">© Universitas Pendidikan Ganesha</footer>
         </main>
     </div>
     <script src="assets/js/app.js" defer></script>

@@ -42,23 +42,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="auth-body">
     <div class="auth-frame">
         <aside class="auth-aside">
-            <div class="auth-logo-stage">
-                <span class="auth-orbit"></span>
-                <span class="auth-orbit auth-orbit-wide"></span>
-                <img class="auth-logo-mark" src="assets/images/logo-sistem-informasi.png" alt="Logo Sistem Informasi Universitas Pendidikan Ganesha">
+            <img class="auth-geometric-art" src="assets/images/auth-geometric-art.svg" alt="" aria-hidden="true">
+            <div class="auth-gallery-heading">
+                <span>CAPAIAN MAHASISWA</span>
+                <p>Prestasi mahasiswa Universitas Pendidikan Ganesha.</p>
             </div>
-            <div class="auth-aside-copy">
-                <span class="eyebrow">UNIVERSITAS PENDIDIKAN GANESHA</span>
-                <h1>Sistem Informasi Prestasi Mahasiswa</h1>
-                <p>Pengajuan prestasi dan pencatatan publikasi mahasiswa.</p>
+            <div class="auth-achievement-gallery">
+                <figure class="auth-achievement auth-achievement-one">
+                    <img src="assets/images/auth-achievement-finalist.jpg" alt="Poster capaian mahasiswa sebagai Top 30 Finalis IYEEA 2026">
+                </figure>
+                <figure class="auth-achievement auth-achievement-two">
+                    <img src="assets/images/auth-achievement-research.jpg" alt="Poster capaian mahasiswa dengan Gold Medal dan Best Presentation pada YESC 2026">
+                </figure>
             </div>
         </aside>
 
         <main class="auth-main">
+            <a class="auth-form-brand" href="login.php" aria-label="RAMS">
+                <img src="assets/images/logo-sistem-informasi.png" alt="">
+                <span>RAMS</span>
+            </a>
             <div class="auth-card">
-                <div class="eyebrow">SELAMAT DATANG KEMBALI</div>
-                <h2>Masuk ke RAMS</h2>
-                <p class="muted">Masukkan email dan kata sandi untuk melanjutkan.</p>
+                <div class="auth-intro">
+                    <h1>Masuk ke RAMS</h1>
+                    <p>Gunakan akun Anda untuk mengajukan dan memantau prestasi mahasiswa.</p>
+                </div>
 
                 <?php if ($notice): ?>
                     <div class="alert alert-<?= e($notice['type']) ?>">
@@ -74,55 +82,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 <?php endif; ?>
 
-                <form method="post" class="form-stack">
+                <form method="post" class="auth-form-stack">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-
                     <label>
                         Email
                         <span class="input-wrap">
-                            <span>
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <rect x="3" y="5" width="18" height="14" rx="2"/>
-                                    <path d="m3 7 9 7 9-7"/>
-                                </svg>
-                            </span>
                             <input type="email" name="email" placeholder="nama@kampus.ac.id" required autocomplete="email" value="<?= e($_POST['email'] ?? '') ?>">
                         </span>
                     </label>
-
                     <label>
                         Kata sandi
                         <span class="input-wrap">
-                            <span>
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <rect x="5" y="10" width="14" height="11" rx="2"/>
-                                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
-                                    <path d="M12 14v3"/>
-                                </svg>
-                            </span>
                             <input type="password" name="password" placeholder="Masukkan kata sandi" required autocomplete="current-password">
                             <button type="button" class="password-toggle" data-password-toggle>lihat</button>
                         </span>
                     </label>
 
-                    <div class="form-inline">
+                    <div class="auth-form-meta">
                         <label class="check-label">
                             <input type="checkbox" name="remember">
                             Ingat saya
                         </label>
-                        <span class="hint">Gunakan akun terdaftar untuk masuk</span>
                     </div>
 
-                    <button class="button button-primary button-wide" type="submit">
-                        Masuk <span>→</span>
-                    </button>
+                    <button class="button button-primary button-wide" type="submit">Masuk</button>
                 </form>
-
-                <div class="auth-foot">
-                    Belum memiliki akun? <a href="register.php">Daftar akun mahasiswa</a>
-                </div>
-                <div class="auth-foot auth-note">Akun Tim Media dibuat oleh pengelola RAMS.</div>
+                <div class="auth-account-switch">Belum memiliki akun? <a href="register.php">Daftar</a></div>
             </div>
+
+            <footer class="auth-copyright">© Universitas Pendidikan Ganesha</footer>
         </main>
     </div>
     <script src="assets/js/app.js" defer></script>
