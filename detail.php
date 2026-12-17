@@ -274,7 +274,7 @@ layout_start('Detail Pengajuan', 'submissions.php');
                         </span>
                     </label>
                     <label class="field rejection-note" data-rejection-field>
-                        Alasan penolakan <em>*</em>
+                        <span class="field-label">Alasan penolakan <em>*</em></span>
                         <textarea class="input" name="catatan" rows="3" placeholder="Jelaskan hal yang perlu diperbaiki" data-rejection-note></textarea>
                     </label>
                     <button class="button button-primary button-wide" type="submit">

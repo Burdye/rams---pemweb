@@ -58,14 +58,34 @@ function initializeSidebar() {
 }
 
 function initializeAlerts() {
+  document.querySelectorAll('.toast-alert').forEach(function scheduleAlertDismissal(alert) {
+    window.setTimeout(function hideToast() {
+      dismissToast(alert);
+    }, 5500);
+  });
+
   const dismissButtons = document.querySelectorAll('[data-dismiss]');
 
   dismissButtons.forEach(function addDismissHandler(button) {
-    button.addEventListener('click', function dismissAlert() {
+    button.addEventListener('click', function handleDismissClick() {
       const alert = button.closest('.alert');
-      if (alert) alert.remove();
+      if (alert && alert.classList.contains('toast-alert')) {
+        dismissToast(alert);
+      } else if (alert) {
+        alert.remove();
+      }
     });
   });
+}
+
+function dismissToast(alert) {
+  if (!alert || alert.dataset.closing === 'true') return;
+
+  alert.dataset.closing = 'true';
+  alert.classList.add('is-hiding');
+  window.setTimeout(function removeAlert() {
+    alert.remove();
+  }, 200);
 }
 
 function initializePasswordToggles() {

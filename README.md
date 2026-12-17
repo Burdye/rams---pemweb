@@ -36,10 +36,10 @@ Recognition and Achievement Management System untuk pendataan prestasi mahasiswa
 ## Fitur
 
 - Registrasi mahasiswa, masuk/keluar, pengelolaan profil, hash kata sandi, dan pembatasan akses berdasarkan peran.
-- Pengajuan akademik/nonakademik dengan subkategori, tingkat kegiatan, bukti URL opsional, daftar pribadi, detail, dan status.
+- Pengajuan akademik/nonakademik dengan subkategori, tingkat kegiatan, bukti URL wajib, daftar pribadi, detail, dan status.
 - Perbaikan pengajuan yang ditolak dengan riwayat keputusan yang tetap tersimpan. Pengajuan yang sudah memiliki keputusan tidak dapat diubah atau dihapus oleh mahasiswa.
 - Pemeriksaan Tim Media, alasan penolakan wajib, pencatatan satu atau beberapa tautan publikasi, dan riwayat pemeriksaan.
-- Dashboard dan rekap dengan filter kategori, tingkat, status, rentang tanggal, serta ekspor CSV.
+- Dashboard dan rekap dengan filter kategori, tingkat, status, dan rentang tanggal.
 - Pembuatan akun Tim Media oleh pengguna Tim Media yang sudah masuk.
 
 Tautan bukti dan publikasi disimpan sebagai URL; aplikasi tidak menerima unggahan berkas, sesuai spesifikasi.

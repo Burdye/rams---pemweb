@@ -154,7 +154,7 @@ function layout_start(string $title, string $active = ''): void
 
             <section class="page-content">
                 <?php if ($flash): ?>
-                    <div class="alert alert-<?= e($flash['type']) ?>" role="status">
+                    <div class="alert toast-alert alert-<?= e($flash['type']) ?>" role="status" aria-live="polite" aria-atomic="true">
                         <span><?= $flash['type'] === 'success' ? '✓' : '!' ?></span>
                         <?= e($flash['message']) ?>
                         <button type="button" data-dismiss aria-label="Tutup">×</button>

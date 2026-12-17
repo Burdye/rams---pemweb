@@ -42,7 +42,7 @@ switch ($action) {
         $validCategory = isset($subcategories[$category])
             && in_array($subcategory, $subcategories[$category], true);
         $validLevel = in_array($level, $levels, true);
-        $validProof = $proof === '' || valid_http_url($proof);
+        $validProof = $proof !== '' && valid_http_url($proof);
 
         if (
             !$title
@@ -55,7 +55,7 @@ switch ($action) {
             || !$validLevel
             || !$validProof
         ) {
-            flash('error', 'Data tidak valid. Periksa kolom wajib, kategori, tanggal, dan format tautan bukti.');
+            flash('error', 'Data tidak valid. Isi semua kolom wajib dengan kategori, tanggal, dan tautan bukti yang valid.');
             go($id ? 'application_form.php?id=' . $id : 'application_form.php');
         }
 

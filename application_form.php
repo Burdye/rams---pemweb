@@ -65,19 +65,19 @@ layout_start($mode === 'edit' ? 'Perbaiki Pengajuan' : 'Pengajuan Baru', 'applic
             <span class="panel-icon panel-icon-orange">✓</span>
             <div>
                 <h3>Informasi prestasi</h3>
-                <p>Tanda <b>*</b> wajib diisi. Tautan bukti bersifat opsional.</p>
+                <p>Tanda <b>*</b> menunjukkan kolom wajib diisi.</p>
             </div>
         </div>
     </div>
 
     <div class="form-grid">
         <label class="field field-full">
-            Judul prestasi <em>*</em>
+            <span class="field-label">Judul prestasi <em>*</em></span>
             <input class="input" name="judul" required maxlength="255" placeholder="Contoh: Juara 1 Kompetisi Karya Tulis Ilmiah" value="<?= e($record['judul'] ?? '') ?>">
         </label>
 
         <label class="field">
-            Kategori <em>*</em>
+            <span class="field-label">Kategori <em>*</em></span>
             <select class="input" name="kategori" id="category" required>
                 <option value="">Pilih kategori</option>
                 <option value="akademik" <?= ($record['kategori'] ?? '') === 'akademik' ? 'selected' : '' ?>>Akademik</option>
@@ -85,25 +85,25 @@ layout_start($mode === 'edit' ? 'Perbaiki Pengajuan' : 'Pengajuan Baru', 'applic
             </select>
         </label>
         <label class="field">
-            Subkategori <em>*</em>
+            <span class="field-label">Subkategori <em>*</em></span>
             <select class="input" name="subkategori" id="subcategory" required data-current="<?= e($record['subkategori'] ?? '') ?>">
                 <option value="">Pilih subkategori</option>
             </select>
         </label>
         <label class="field">
-            Nama kegiatan <em>*</em>
+            <span class="field-label">Nama kegiatan <em>*</em></span>
             <input class="input" name="nama_kegiatan" required maxlength="255" placeholder="Nama acara atau kompetisi" value="<?= e($record['nama_kegiatan'] ?? '') ?>">
         </label>
         <label class="field">
-            Penyelenggara <em>*</em>
+            <span class="field-label">Penyelenggara <em>*</em></span>
             <input class="input" name="penyelenggara" required maxlength="150" placeholder="Institusi atau penyelenggara" value="<?= e($record['penyelenggara'] ?? '') ?>">
         </label>
         <label class="field">
-            Tanggal kegiatan <em>*</em>
+            <span class="field-label">Tanggal kegiatan <em>*</em></span>
             <input class="input" type="date" name="tanggal_kegiatan" required value="<?= e($record['tanggal_kegiatan'] ?? '') ?>">
         </label>
         <label class="field">
-            Tingkat kegiatan <em>*</em>
+            <span class="field-label">Tingkat kegiatan <em>*</em></span>
             <select class="input" name="tingkat_kegiatan" required>
                 <option value="">Pilih tingkat</option>
                 <?php
@@ -127,19 +127,19 @@ layout_start($mode === 'edit' ? 'Perbaiki Pengajuan' : 'Pengajuan Baru', 'applic
             <input class="input" name="lokasi" maxlength="150" placeholder="Kota, negara" value="<?= e($record['lokasi'] ?? '') ?>">
         </label>
         <label class="field">
-            Capaian <em>*</em>
+            <span class="field-label">Capaian <em>*</em></span>
             <input class="input" name="capaian" required maxlength="150" placeholder="Contoh: Juara 1 / Finalis" value="<?= e($record['capaian'] ?? '') ?>">
         </label>
         <label class="field">
-            Tautan bukti pendukung <span>(opsional)</span>
+            <span class="field-label">Tautan bukti pendukung <em>*</em></span>
             <div class="input-with-icon">
                 <span>↗</span>
-                <input class="input" type="url" name="tautan_bukti" maxlength="500" placeholder="https://..." value="<?= e($record['tautan_bukti'] ?? '') ?>">
+                <input class="input" type="url" name="tautan_bukti" required maxlength="500" placeholder="https://..." value="<?= e($record['tautan_bukti'] ?? '') ?>">
             </div>
             <small>Tautan publik ke sertifikat, berita, atau dokumentasi.</small>
         </label>
         <label class="field field-full">
-            Deskripsi / keterangan <em>*</em>
+            <span class="field-label">Deskripsi / keterangan <em>*</em></span>
             <textarea class="input" name="deskripsi" rows="5" required placeholder="Jelaskan peran, proses, dan hasil yang dicapai..."><?= e($record['deskripsi'] ?? '') ?></textarea>
             <small>Jelaskan prestasi dengan ringkas dan jelas.</small>
         </label>

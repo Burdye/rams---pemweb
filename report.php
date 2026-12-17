@@ -59,38 +59,6 @@ $counts = array_column(
     'status'
 );
 
-if (get('export') === 'csv') {
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="rams-rekap.csv"');
-
-    $output = fopen('php://output', 'w');
-    fwrite($output, "\xEF\xBB\xBF");
-    fputcsv($output, [
-        'Mahasiswa',
-        'Judul prestasi',
-        'Kategori',
-        'Subkategori',
-        'Tingkat',
-        'Tanggal',
-        'Status',
-    ]);
-
-    foreach ($rows as $row) {
-        fputcsv($output, [
-            $row['nama_lengkap'],
-            $row['judul'],
-            $row['kategori'],
-            $row['subkategori'],
-            $row['tingkat_kegiatan'],
-            $row['tanggal_kegiatan'],
-            status_label($row['status']),
-        ]);
-    }
-
-    fclose($output);
-    exit;
-}
-
 layout_start('Rekapitulasi', 'report.php');
 ?>
 <div class="dashboard-top">
@@ -105,15 +73,6 @@ layout_start('Rekapitulasi', 'report.php');
             Ringkasan pengajuan berdasarkan kategori, tingkat, status, dan periode.
         </p>
     </div>
-    <a class="button button-secondary" href="report.php?<?= e(http_build_query(array_filter([
-        'dari' => $from,
-        'sampai' => $to,
-        'kategori' => $category,
-        'tingkat' => $level,
-        'status' => $status,
-    ]))) ?>&export=csv">
-        ↓ Unduh CSV
-    </a>
 </div>
 
 <section class="panel report-filters">
