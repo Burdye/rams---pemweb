@@ -4579,6 +4579,69 @@
     }
 }
 
+/* Keep the login and registration switch aligned above both forms. */
+.auth-card {
+    width:min(100%,500px);
+    padding:0
+}
+.auth-mode-toggle {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:4px;
+    width:100%;
+    margin:0 0 24px;
+    padding:4px;
+    border:1px solid #e4e4de;
+    border-radius:11px;
+    background:#f8f8f5
+}
+.auth-mode-toggle a {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:42px;
+    border-radius:7px;
+    color:#74766f;
+    font-size:13px;
+    font-weight:600;
+    text-decoration:none;
+    transition:background-color .18s ease,color .18s ease,box-shadow .18s ease
+}
+.auth-mode-toggle a:hover {
+    color:#765900
+}
+.auth-mode-toggle a:focus-visible {
+    outline:2px solid #c99a08;
+    outline-offset:2px
+}
+.auth-mode-toggle a.is-active {
+    background:#f5e9bd;
+    color:#705300;
+    box-shadow:0 1px 3px rgba(75,58,8,.08)
+}
+.auth-intro {
+    margin-bottom:23px
+}
+.auth-form-stack {
+    gap:15px
+}
+.auth-form-stack>label {
+    gap:7px
+}
+@media(max-width:760px) {
+    .auth-card {
+        margin:32px auto 0
+    }
+    .auth-mode-toggle {
+        margin-bottom:21px
+    }
+}
+@media(prefers-reduced-motion:reduce) {
+    .auth-mode-toggle a {
+        transition:none
+    }
+}
+
 /* Stretch the vector illustration across the entire right panel. */
 .auth-aside {
     position:relative;

@@ -63,6 +63,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <span>RAMS</span>
             </a>
             <div class="auth-card">
+                <nav class="auth-mode-toggle" aria-label="Pilih halaman autentikasi">
+                    <a class="is-active" href="login.php" aria-current="page">Masuk</a>
+                    <a href="register.php">Daftar</a>
+                </nav>
                 <div class="auth-intro">
                     <h1>Masuk ke RAMS</h1>
                     <p>Gunakan akun Anda untuk mengajukan dan memantau prestasi mahasiswa.</p>
@@ -107,7 +111,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <button class="button button-primary button-wide" type="submit">Masuk</button>
                 </form>
-                <div class="auth-account-switch">Belum memiliki akun? <a href="register.php">Daftar</a></div>
             </div>
 
             <footer class="auth-copyright">© Universitas Pendidikan Ganesha</footer>
