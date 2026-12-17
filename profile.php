@@ -2,13 +2,20 @@
 // Menampilkan dan memperbarui profil pengguna.
 require_once __DIR__ . '/includes/app.php';
 require_once __DIR__ . '/includes/layout.php';
+global $db;
 require_login();
 
-$user = db_one(
-    'SELECT id_pengguna, nama_lengkap, nomor_identitas, surel, peran, dibuat_pada FROM pengguna WHERE id_pengguna = ?',
-    'i',
-    [current_user()['id_pengguna']]
+$userId = (int)current_user()['id_pengguna'];
+$userStatement = mysqli_prepare(
+    $db,
+    'SELECT id_pengguna, nama_lengkap, nomor_identitas, surel, peran, dibuat_pada FROM pengguna WHERE id_pengguna = ?'
 );
+mysqli_stmt_bind_param($userStatement, 'i', $userId);
+mysqli_stmt_execute($userStatement);
+$userResult = mysqli_stmt_get_result($userStatement);
+$user = mysqli_fetch_assoc($userResult);
+mysqli_free_result($userResult);
+mysqli_stmt_close($userStatement);
 
 layout_start('Profil Saya', 'profile.php');
 ?>

@@ -2,6 +2,7 @@
 // Menampilkan daftar pengajuan sesuai peran pengguna.
 require_once __DIR__ . '/includes/app.php';
 require_once __DIR__ . '/includes/layout.php';
+global $db;
 require_login();
 
 $media = is_media();
@@ -64,7 +65,19 @@ $sql = 'SELECT p.*, u.nama_lengkap FROM pengajuan p '
     . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
     . ' ORDER BY p.dibuat_pada DESC';
 
-$rows = db_all($sql, $types, $params);
+$statement = mysqli_prepare($db, $sql);
+if ($types !== '') {
+    $boundParams = [];
+    foreach ($params as $index => &$value) {
+        $boundParams[$index] = &$value;
+    }
+    mysqli_stmt_bind_param($statement, $types, ...$boundParams);
+}
+mysqli_stmt_execute($statement);
+$result = mysqli_stmt_get_result($statement);
+$rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
+mysqli_free_result($result);
+mysqli_stmt_close($statement);
 layout_start($media ? 'Daftar Pengajuan' : 'Daftar Pengajuan', 'submissions.php');
 ?>
 <div class="dashboard-top">

@@ -2,6 +2,7 @@
 // Menampilkan formulir untuk membuat atau memperbaiki pengajuan.
 require_once __DIR__ . '/includes/app.php';
 require_once __DIR__ . '/includes/layout.php';
+global $db;
 require_login();
 
 if (is_media()) {
@@ -13,22 +14,30 @@ $record = null;
 $mode = $id ? 'edit' : 'new';
 
 if ($id) {
-    $record = db_one(
-        'SELECT * FROM pengajuan WHERE id_pengajuan = ? AND id_pengguna = ?',
-        'ii',
-        [$id, current_user()['id_pengguna']]
-    );
+    $userId = (int)current_user()['id_pengguna'];
+    $recordStatement = mysqli_prepare($db, 'SELECT * FROM pengajuan WHERE id_pengajuan = ? AND id_pengguna = ?');
+    mysqli_stmt_bind_param($recordStatement, 'ii', $id, $userId);
+    mysqli_stmt_execute($recordStatement);
+    $recordResult = mysqli_stmt_get_result($recordStatement);
+    $record = mysqli_fetch_assoc($recordResult);
+    mysqli_free_result($recordResult);
+    mysqli_stmt_close($recordStatement);
 
     if (!$record) {
         http_response_code(404);
         exit('Pengajuan tidak ditemukan.');
     }
 
-    $hasHistory = (bool)db_one(
-        'SELECT id_verifikasi FROM riwayat_verifikasi WHERE id_pengajuan = ? LIMIT 1',
-        'i',
-        [$id]
+    $historyStatement = mysqli_prepare(
+        $db,
+        'SELECT id_verifikasi FROM riwayat_verifikasi WHERE id_pengajuan = ? LIMIT 1'
     );
+    mysqli_stmt_bind_param($historyStatement, 'i', $id);
+    mysqli_stmt_execute($historyStatement);
+    $historyResult = mysqli_stmt_get_result($historyStatement);
+    $hasHistory = mysqli_fetch_assoc($historyResult) !== null;
+    mysqli_free_result($historyResult);
+    mysqli_stmt_close($historyStatement);
 
     if ($record['status'] === 'terbit' || ($record['status'] === 'terkirim' && $hasHistory)) {
         flash('error', 'Pengajuan ini sudah memiliki riwayat pemeriksaan dan tidak dapat diubah.');

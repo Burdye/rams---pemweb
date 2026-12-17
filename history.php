@@ -2,21 +2,28 @@
 // Menampilkan riwayat prestasi yang sudah diterbitkan.
 require_once __DIR__ . '/includes/app.php';
 require_once __DIR__ . '/includes/layout.php';
+global $db;
 require_login();
 
 if (is_media()) {
     go('submissions.php');
 }
 
-$rows = db_all(
+$userId = (int)current_user()['id_pengguna'];
+$historyStatement = mysqli_prepare(
+    $db,
     "SELECT a.*, p.media_publikasi, p.tautan_publikasi, p.diterbitkan_pada
     FROM pengajuan a
     LEFT JOIN publikasi p ON p.id_pengajuan = a.id_pengajuan
     WHERE a.id_pengguna = ? AND a.status = 'terbit'
-    ORDER BY a.tanggal_kegiatan DESC, p.diterbitkan_pada DESC",
-    'i',
-    [current_user()['id_pengguna']]
+    ORDER BY a.tanggal_kegiatan DESC, p.diterbitkan_pada DESC"
 );
+mysqli_stmt_bind_param($historyStatement, 'i', $userId);
+mysqli_stmt_execute($historyStatement);
+$historyResult = mysqli_stmt_get_result($historyStatement);
+$rows = mysqli_fetch_all($historyResult, MYSQLI_ASSOC);
+mysqli_free_result($historyResult);
+mysqli_stmt_close($historyStatement);
 
 $items = [];
 

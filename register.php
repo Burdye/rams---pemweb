@@ -1,6 +1,7 @@
 <?php
 // Menangani pendaftaran akun mahasiswa.
 require_once __DIR__ . '/includes/app.php';
+global $db;
 
 if (current_user()) {
     go('dashboard.php');
@@ -23,21 +24,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($invalidData) {
         $error = 'Lengkapi data yang valid. Kata sandi minimal 8 karakter.';
-    } elseif (db_one(
-        'SELECT id_pengguna FROM pengguna WHERE surel = ? OR nomor_identitas = ?',
-        'ss',
-        [$email, $nim]
-    )) {
-        $error = 'Email atau NIM sudah terdaftar.';
     } else {
-        db_exec(
-            'INSERT INTO pengguna (nama_lengkap, nomor_identitas, surel, kata_sandi, peran) VALUES (?, ?, ?, ?, \'mahasiswa\')',
-            'ssss',
-            [$name, $nim, $email, password_hash($password, PASSWORD_DEFAULT)]
+        $accountStatement = mysqli_prepare(
+            $db,
+            'SELECT id_pengguna FROM pengguna WHERE surel = ? OR nomor_identitas = ?'
         );
+        mysqli_stmt_bind_param($accountStatement, 'ss', $email, $nim);
+        mysqli_stmt_execute($accountStatement);
+        $accountResult = mysqli_stmt_get_result($accountStatement);
+        $accountExists = mysqli_fetch_assoc($accountResult) !== null;
+        mysqli_free_result($accountResult);
+        mysqli_stmt_close($accountStatement);
 
-        flash('success', 'Akun berhasil dibuat. Silakan masuk untuk melanjutkan.');
-        go('login.php');
+        if ($accountExists) {
+            $error = 'Email atau NIM sudah terdaftar.';
+        } else {
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+            $insertStatement = mysqli_prepare(
+                $db,
+                'INSERT INTO pengguna (nama_lengkap, nomor_identitas, surel, kata_sandi, peran) VALUES (?, ?, ?, ?, \'mahasiswa\')'
+            );
+            mysqli_stmt_bind_param($insertStatement, 'ssss', $name, $nim, $email, $passwordHash);
+            mysqli_stmt_execute($insertStatement);
+            mysqli_stmt_close($insertStatement);
+
+            flash('success', 'Akun berhasil dibuat. Silakan masuk untuk melanjutkan.');
+            go('login.php');
+        }
     }
 }
 ?>

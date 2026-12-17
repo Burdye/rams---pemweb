@@ -2,6 +2,7 @@
 // Menampilkan rekap pengajuan untuk Tim Media.
 require_once __DIR__ . '/includes/app.php';
 require_once __DIR__ . '/includes/layout.php';
+global $db;
 require_media();
 
 $from = get('dari');
@@ -46,19 +47,39 @@ if (in_array($status, ['terkirim', 'tolak', 'terbit'], true)) {
 
 $base = ' FROM pengajuan p JOIN pengguna u ON u.id_pengguna = p.id_pengguna'
     . ($where ? ' WHERE ' . implode(' AND ', $where) : '');
-$rows = db_all(
-    'SELECT p.id_pengajuan, p.judul, p.kategori, p.subkategori, p.tingkat_kegiatan, '
+$rowsSql = 'SELECT p.id_pengajuan, p.judul, p.kategori, p.subkategori, p.tingkat_kegiatan, '
     . 'p.tanggal_kegiatan, p.status, u.nama_lengkap'
     . $base
-    . ' ORDER BY p.tanggal_kegiatan DESC',
-    $types,
-    $params
-);
-$counts = array_column(
-    db_all('SELECT p.status, COUNT(*) AS n' . $base . ' GROUP BY p.status', $types, $params),
-    'n',
-    'status'
-);
+    . ' ORDER BY p.tanggal_kegiatan DESC';
+$rowsStatement = mysqli_prepare($db, $rowsSql);
+if ($types !== '') {
+    $rowParams = [];
+    foreach ($params as $index => &$value) {
+        $rowParams[$index] = &$value;
+    }
+    mysqli_stmt_bind_param($rowsStatement, $types, ...$rowParams);
+}
+mysqli_stmt_execute($rowsStatement);
+$rowsResult = mysqli_stmt_get_result($rowsStatement);
+$rows = mysqli_fetch_all($rowsResult, MYSQLI_ASSOC);
+mysqli_free_result($rowsResult);
+mysqli_stmt_close($rowsStatement);
+
+$countsSql = 'SELECT p.status, COUNT(*) AS n' . $base . ' GROUP BY p.status';
+$countsStatement = mysqli_prepare($db, $countsSql);
+if ($types !== '') {
+    $countParams = [];
+    foreach ($params as $index => &$value) {
+        $countParams[$index] = &$value;
+    }
+    mysqli_stmt_bind_param($countsStatement, $types, ...$countParams);
+}
+mysqli_stmt_execute($countsStatement);
+$countsResult = mysqli_stmt_get_result($countsStatement);
+$countRows = mysqli_fetch_all($countsResult, MYSQLI_ASSOC);
+mysqli_free_result($countsResult);
+mysqli_stmt_close($countsStatement);
+$counts = array_column($countRows, 'n', 'status');
 
 layout_start('Rekapitulasi', 'report.php');
 ?>

@@ -2,10 +2,12 @@
 // Menampilkan ringkasan pengajuan dan aktivitas pengguna.
 require_once __DIR__ . '/includes/app.php';
 require_once __DIR__ . '/includes/layout.php';
+global $db;
 require_login();
 
 $user = current_user();
 $media = is_media();
+$userId = (int)$user['id_pengguna'];
 $period = get('periode', '7');
 $period = in_array($period, ['7', '30', '90'], true) ? $period : '7';
 $summaryStatus = get('status_ringkasan', 'semua');
@@ -15,41 +17,50 @@ $summaryStatus = in_array($summaryStatus, ['semua', 'terkirim', 'terbit', 'tolak
 $periodDays = (int)$period;
 
 if ($media) {
-    $counts = array_column(
-        db_all('SELECT status, COUNT(*) AS jumlah FROM pengajuan GROUP BY status'),
-        'jumlah',
-        'status'
-    );
+    $countResult = mysqli_query($db, 'SELECT status, COUNT(*) AS jumlah FROM pengajuan GROUP BY status');
+    $countRows = mysqli_fetch_all($countResult, MYSQLI_ASSOC);
+    mysqli_free_result($countResult);
+    $counts = array_column($countRows, 'jumlah', 'status');
     $total = array_sum(array_map('intval', $counts));
-    $recent = db_all(
+    $recentResult = mysqli_query(
+        $db,
         'SELECT p.id_pengajuan, p.judul, p.kategori, p.status, p.dibuat_pada, u.nama_lengkap
         FROM pengajuan p
         JOIN pengguna u ON u.id_pengguna = p.id_pengguna
         ORDER BY p.dibuat_pada DESC
         LIMIT 6'
     );
+    $recent = mysqli_fetch_all($recentResult, MYSQLI_ASSOC);
+    mysqli_free_result($recentResult);
     $waiting = (int)($counts['terkirim'] ?? 0);
     $title = 'Dasbor Tim Media';
 } else {
-    $counts = array_column(
-        db_all(
-            'SELECT status, COUNT(*) AS jumlah FROM pengajuan WHERE id_pengguna = ? GROUP BY status',
-            'i',
-            [$user['id_pengguna']]
-        ),
-        'jumlah',
-        'status'
+    $countStatement = mysqli_prepare(
+        $db,
+        'SELECT status, COUNT(*) AS jumlah FROM pengajuan WHERE id_pengguna = ? GROUP BY status'
     );
+    mysqli_stmt_bind_param($countStatement, 'i', $userId);
+    mysqli_stmt_execute($countStatement);
+    $countResult = mysqli_stmt_get_result($countStatement);
+    $countRows = mysqli_fetch_all($countResult, MYSQLI_ASSOC);
+    mysqli_free_result($countResult);
+    mysqli_stmt_close($countStatement);
+    $counts = array_column($countRows, 'jumlah', 'status');
     $total = array_sum(array_map('intval', $counts));
-    $recent = db_all(
+    $recentStatement = mysqli_prepare(
+        $db,
         'SELECT id_pengajuan, judul, kategori, status, dibuat_pada
         FROM pengajuan
         WHERE id_pengguna = ?
         ORDER BY dibuat_pada DESC
-        LIMIT 5',
-        'i',
-        [$user['id_pengguna']]
+        LIMIT 5'
     );
+    mysqli_stmt_bind_param($recentStatement, 'i', $userId);
+    mysqli_stmt_execute($recentStatement);
+    $recentResult = mysqli_stmt_get_result($recentStatement);
+    $recent = mysqli_fetch_all($recentResult, MYSQLI_ASSOC);
+    mysqli_free_result($recentResult);
+    mysqli_stmt_close($recentStatement);
     $waiting = (int)($counts['terkirim'] ?? 0);
     $title = 'Beranda';
 }
@@ -64,9 +75,15 @@ $weeklySql = $media
         WHERE id_pengguna = ?
             AND dibuat_pada >= DATE_SUB(CURDATE(), INTERVAL ' . ($periodDays - 1) . ' DAY)
         GROUP BY DATE(dibuat_pada)';
-$weeklyTypes = $media ? '' : 'i';
-$weeklyParams = $media ? [] : [$user['id_pengguna']];
-$weekly = db_all($weeklySql, $weeklyTypes, $weeklyParams);
+$weeklyStatement = mysqli_prepare($db, $weeklySql);
+if (!$media) {
+    mysqli_stmt_bind_param($weeklyStatement, 'i', $userId);
+}
+mysqli_stmt_execute($weeklyStatement);
+$weeklyResult = mysqli_stmt_get_result($weeklyStatement);
+$weekly = mysqli_fetch_all($weeklyResult, MYSQLI_ASSOC);
+mysqli_free_result($weeklyResult);
+mysqli_stmt_close($weeklyStatement);
 
 $periodStart = new DateTimeImmutable('today -' . ($periodDays - 1) . ' days');
 $weekLabels = [];

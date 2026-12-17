@@ -2,16 +2,21 @@
 // Menampilkan dan mengelola akun pengguna untuk Tim Media.
 require_once __DIR__ . '/includes/app.php';
 require_once __DIR__ . '/includes/layout.php';
+global $db;
 require_media();
 
-$staff = db_all(
+$staffResult = mysqli_query(
+    $db,
     "SELECT id_pengguna, nama_lengkap, surel, dibuat_pada
     FROM pengguna
     WHERE peran = 'media'
     ORDER BY nama_lengkap"
 );
+$staff = mysqli_fetch_all($staffResult, MYSQLI_ASSOC);
+mysqli_free_result($staffResult);
 
-$students = db_all(
+$studentsResult = mysqli_query(
+    $db,
     "SELECT u.id_pengguna, u.nama_lengkap, u.nomor_identitas, u.surel, u.dibuat_pada,
         COUNT(p.id_pengajuan) AS jumlah_pengajuan
     FROM pengguna u
@@ -20,6 +25,16 @@ $students = db_all(
     GROUP BY u.id_pengguna
     ORDER BY u.nama_lengkap"
 );
+$students = mysqli_fetch_all($studentsResult, MYSQLI_ASSOC);
+mysqli_free_result($studentsResult);
+
+$totalUsersResult = mysqli_query($db, 'SELECT COUNT(*) AS n FROM pengguna');
+$totalUsers = (int)mysqli_fetch_assoc($totalUsersResult)['n'];
+mysqli_free_result($totalUsersResult);
+
+$studentCountResult = mysqli_query($db, "SELECT COUNT(*) AS n FROM pengguna WHERE peran = 'mahasiswa'");
+$studentCount = (int)mysqli_fetch_assoc($studentCountResult)['n'];
+mysqli_free_result($studentCountResult);
 
 layout_start('Pengguna', 'users.php');
 ?>
@@ -40,7 +55,7 @@ layout_start('Pengguna', 'users.php');
     <article class="stat-card stat-orange">
         <div class="stat-icon">♙</div>
         <div class="stat-label">Total pengguna</div>
-        <div class="stat-value"><?= (int)db_one('SELECT COUNT(*) AS n FROM pengguna')['n'] ?></div>
+        <div class="stat-value"><?= $totalUsers ?></div>
         <div class="stat-note">mahasiswa dan Tim Media</div>
     </article>
     <article class="stat-card stat-yellow">
@@ -52,7 +67,7 @@ layout_start('Pengguna', 'users.php');
     <article class="stat-card stat-green">
         <div class="stat-icon">♙</div>
         <div class="stat-label">Mahasiswa</div>
-        <div class="stat-value"><?= (int)db_one("SELECT COUNT(*) AS n FROM pengguna WHERE peran = 'mahasiswa'")['n'] ?></div>
+        <div class="stat-value"><?= $studentCount ?></div>
         <div class="stat-note">akun mahasiswa terdaftar</div>
     </article>
 </div>

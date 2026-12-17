@@ -2,17 +2,23 @@
 // Menampilkan detail pengajuan dan riwayat pemeriksaannya.
 require_once __DIR__ . '/includes/app.php';
 require_once __DIR__ . '/includes/layout.php';
+global $db;
 require_login();
 
 $id = (int)get('id', '0');
-$row = db_one(
+$detailStatement = mysqli_prepare(
+    $db,
     'SELECT p.*, u.nama_lengkap, u.nomor_identitas, u.surel
     FROM pengajuan p
     JOIN pengguna u ON u.id_pengguna = p.id_pengguna
-    WHERE p.id_pengajuan = ?',
-    'i',
-    [$id]
+    WHERE p.id_pengajuan = ?'
 );
+mysqli_stmt_bind_param($detailStatement, 'i', $id);
+mysqli_stmt_execute($detailStatement);
+$detailResult = mysqli_stmt_get_result($detailStatement);
+$row = mysqli_fetch_assoc($detailResult);
+mysqli_free_result($detailResult);
+mysqli_stmt_close($detailStatement);
 
 $isOwner = $row && (int)$row['id_pengguna'] === (int)current_user()['id_pengguna'];
 
@@ -21,24 +27,35 @@ if (!$row || (!is_media() && !$isOwner)) {
     exit('Pengajuan tidak ditemukan.');
 }
 
-$history = db_all(
+$historyStatement = mysqli_prepare(
+    $db,
     'SELECT r.*, u.nama_lengkap
     FROM riwayat_verifikasi r
     JOIN pengguna u ON u.id_pengguna = r.id_pemeriksa
     WHERE r.id_pengajuan = ?
-    ORDER BY r.diperiksa_pada DESC',
-    'i',
-    [$id]
+    ORDER BY r.diperiksa_pada DESC'
 );
-$publications = db_all(
+mysqli_stmt_bind_param($historyStatement, 'i', $id);
+mysqli_stmt_execute($historyStatement);
+$historyResult = mysqli_stmt_get_result($historyStatement);
+$history = mysqli_fetch_all($historyResult, MYSQLI_ASSOC);
+mysqli_free_result($historyResult);
+mysqli_stmt_close($historyStatement);
+
+$publicationStatement = mysqli_prepare(
+    $db,
     'SELECT p.*, u.nama_lengkap
     FROM publikasi p
     JOIN pengguna u ON u.id_pengguna = p.id_penerbit
     WHERE p.id_pengajuan = ?
-    ORDER BY p.diterbitkan_pada DESC',
-    'i',
-    [$id]
+    ORDER BY p.diterbitkan_pada DESC'
 );
+mysqli_stmt_bind_param($publicationStatement, 'i', $id);
+mysqli_stmt_execute($publicationStatement);
+$publicationResult = mysqli_stmt_get_result($publicationStatement);
+$publications = mysqli_fetch_all($publicationResult, MYSQLI_ASSOC);
+mysqli_free_result($publicationResult);
+mysqli_stmt_close($publicationStatement);
 $canEdit = !is_media()
     && $row['status'] !== 'terbit'
     && ($row['status'] === 'tolak' || !$history);

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 // Memproses aksi formulir seperti pengajuan, pemeriksaan, dan pembaruan profil.
 require_once __DIR__ . '/includes/app.php';
+global $db;
 require_login();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -15,7 +16,6 @@ verify_csrf();
 $action = post('action');
 $uid = (int)current_user()['id_pengguna'];
 $media = is_media();
-global $db;
 
 switch ($action) {
     case 'save_application': {
@@ -63,47 +63,63 @@ switch ($action) {
         }
 
         if ($id) {
-            $owned = db_one(
-                'SELECT * FROM pengajuan WHERE id_pengajuan = ? AND id_pengguna = ?',
-                'ii',
-                [$id, $uid]
+            $ownedStatement = mysqli_prepare(
+                $db,
+                'SELECT * FROM pengajuan WHERE id_pengajuan = ? AND id_pengguna = ?'
             );
+            mysqli_stmt_bind_param($ownedStatement, 'ii', $id, $uid);
+            mysqli_stmt_execute($ownedStatement);
+            $ownedResult = mysqli_stmt_get_result($ownedStatement);
+            $owned = mysqli_fetch_assoc($ownedResult);
+            mysqli_free_result($ownedResult);
+            mysqli_stmt_close($ownedStatement);
 
             if (!$owned) {
                 http_response_code(404);
                 exit('Pengajuan tidak ditemukan.');
             }
 
-            $history = (bool)db_one(
-                'SELECT id_verifikasi FROM riwayat_verifikasi WHERE id_pengajuan = ? LIMIT 1',
-                'i',
-                [$id]
+            $historyStatement = mysqli_prepare(
+                $db,
+                'SELECT id_verifikasi FROM riwayat_verifikasi WHERE id_pengajuan = ? LIMIT 1'
             );
+            mysqli_stmt_bind_param($historyStatement, 'i', $id);
+            mysqli_stmt_execute($historyStatement);
+            $historyResult = mysqli_stmt_get_result($historyStatement);
+            $history = mysqli_fetch_assoc($historyResult) !== null;
+            mysqli_free_result($historyResult);
+            mysqli_stmt_close($historyStatement);
 
             if ($owned['status'] === 'terbit' || ($owned['status'] === 'terkirim' && $history)) {
                 flash('error', 'Pengajuan ini tidak dapat diubah setelah memiliki riwayat keputusan.');
                 go('detail.php?id=' . $id);
             }
 
-            db_exec(
-                'UPDATE pengajuan SET kategori = ?, subkategori = ?, judul = ?, nama_kegiatan = ?, penyelenggara = ?, tanggal_kegiatan = ?, lokasi = ?, tingkat_kegiatan = ?, capaian = ?, deskripsi = ?, tautan_bukti = ?, status = \'terkirim\' WHERE id_pengajuan = ? AND id_pengguna = ?',
-                'sssssssssssii',
-                [
-                    $category,
-                    $subcategory,
-                    $title,
-                    $event,
-                    $organizer,
-                    $date,
-                    $location ?: null,
-                    $level,
-                    $achievement,
-                    $description,
-                    $proof ?: null,
-                    $id,
-                    $uid,
-                ]
+            $locationValue = $location ?: null;
+            $proofValue = $proof ?: null;
+            $updateStatement = mysqli_prepare(
+                $db,
+                'UPDATE pengajuan SET kategori = ?, subkategori = ?, judul = ?, nama_kegiatan = ?, penyelenggara = ?, tanggal_kegiatan = ?, lokasi = ?, tingkat_kegiatan = ?, capaian = ?, deskripsi = ?, tautan_bukti = ?, status = \'terkirim\' WHERE id_pengajuan = ? AND id_pengguna = ?'
             );
+            mysqli_stmt_bind_param(
+                $updateStatement,
+                'sssssssssssii',
+                $category,
+                $subcategory,
+                $title,
+                $event,
+                $organizer,
+                $date,
+                $locationValue,
+                $level,
+                $achievement,
+                $description,
+                $proofValue,
+                $id,
+                $uid
+            );
+            mysqli_stmt_execute($updateStatement);
+            mysqli_stmt_close($updateStatement);
 
             $message = $owned['status'] === 'tolak'
                 ? 'Pengajuan berhasil diperbaiki dan dikirim ulang.'
@@ -112,24 +128,30 @@ switch ($action) {
             go('detail.php?id=' . $id);
         }
 
-        db_exec(
-            'INSERT INTO pengajuan (id_pengguna, kategori, subkategori, judul, nama_kegiatan, penyelenggara, tanggal_kegiatan, lokasi, tingkat_kegiatan, capaian, deskripsi, tautan_bukti, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'terkirim\')',
-            'isssssssssss',
-            [
-                $uid,
-                $category,
-                $subcategory,
-                $title,
-                $event,
-                $organizer,
-                $date,
-                $location ?: null,
-                $level,
-                $achievement,
-                $description,
-                $proof ?: null,
-            ]
+        $locationValue = $location ?: null;
+        $proofValue = $proof ?: null;
+        $insertStatement = mysqli_prepare(
+            $db,
+            'INSERT INTO pengajuan (id_pengguna, kategori, subkategori, judul, nama_kegiatan, penyelenggara, tanggal_kegiatan, lokasi, tingkat_kegiatan, capaian, deskripsi, tautan_bukti, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'terkirim\')'
         );
+        mysqli_stmt_bind_param(
+            $insertStatement,
+            'isssssssssss',
+            $uid,
+            $category,
+            $subcategory,
+            $title,
+            $event,
+            $organizer,
+            $date,
+            $locationValue,
+            $level,
+            $achievement,
+            $description,
+            $proofValue
+        );
+        mysqli_stmt_execute($insertStatement);
+        mysqli_stmt_close($insertStatement);
 
         $newId = (int)mysqli_insert_id($db);
         flash('success', 'Pengajuan berhasil dikirim dan menunggu pemeriksaan Tim Media.');
@@ -143,27 +165,40 @@ switch ($action) {
         }
 
         $id = (int)post('id_pengajuan', '0');
-        $row = db_one(
-            'SELECT status FROM pengajuan WHERE id_pengajuan = ? AND id_pengguna = ?',
-            'ii',
-            [$id, $uid]
+        $rowStatement = mysqli_prepare(
+            $db,
+            'SELECT status FROM pengajuan WHERE id_pengajuan = ? AND id_pengguna = ?'
         );
-        $history = db_one(
-            'SELECT id_verifikasi FROM riwayat_verifikasi WHERE id_pengajuan = ? LIMIT 1',
-            'i',
-            [$id]
+        mysqli_stmt_bind_param($rowStatement, 'ii', $id, $uid);
+        mysqli_stmt_execute($rowStatement);
+        $rowResult = mysqli_stmt_get_result($rowStatement);
+        $row = mysqli_fetch_assoc($rowResult);
+        mysqli_free_result($rowResult);
+        mysqli_stmt_close($rowStatement);
+
+        $historyStatement = mysqli_prepare(
+            $db,
+            'SELECT id_verifikasi FROM riwayat_verifikasi WHERE id_pengajuan = ? LIMIT 1'
         );
+        mysqli_stmt_bind_param($historyStatement, 'i', $id);
+        mysqli_stmt_execute($historyStatement);
+        $historyResult = mysqli_stmt_get_result($historyStatement);
+        $history = mysqli_fetch_assoc($historyResult);
+        mysqli_free_result($historyResult);
+        mysqli_stmt_close($historyStatement);
 
         if (!$row || $row['status'] !== 'terkirim' || $history) {
             flash('error', 'Pengajuan ini tidak dapat dihapus.');
             go('detail.php?id=' . $id);
         }
 
-        db_exec(
-            'DELETE FROM pengajuan WHERE id_pengajuan = ? AND id_pengguna = ?',
-            'ii',
-            [$id, $uid]
+        $deleteStatement = mysqli_prepare(
+            $db,
+            'DELETE FROM pengajuan WHERE id_pengajuan = ? AND id_pengguna = ?'
         );
+        mysqli_stmt_bind_param($deleteStatement, 'ii', $id, $uid);
+        mysqli_stmt_execute($deleteStatement);
+        mysqli_stmt_close($deleteStatement);
         flash('success', 'Pengajuan berhasil dihapus.');
         go('submissions.php');
     }
@@ -220,11 +255,16 @@ switch ($action) {
 
         try {
             mysqli_begin_transaction($db);
-            $row = db_one(
-                'SELECT status FROM pengajuan WHERE id_pengajuan = ? FOR UPDATE',
-                'i',
-                [$id]
+            $rowStatement = mysqli_prepare(
+                $db,
+                'SELECT status FROM pengajuan WHERE id_pengajuan = ? FOR UPDATE'
             );
+            mysqli_stmt_bind_param($rowStatement, 'i', $id);
+            mysqli_stmt_execute($rowStatement);
+            $rowResult = mysqli_stmt_get_result($rowStatement);
+            $row = mysqli_fetch_assoc($rowResult);
+            mysqli_free_result($rowResult);
+            mysqli_stmt_close($rowStatement);
 
             if (!$row || $row['status'] !== 'terkirim') {
                 mysqli_rollback($db);
@@ -232,27 +272,31 @@ switch ($action) {
                 go('submissions.php');
             }
 
-            db_exec(
-                'INSERT INTO riwayat_verifikasi (id_pengajuan, id_pemeriksa, keputusan, catatan) VALUES (?, ?, ?, ?)',
-                'iiss',
-                [$id, $uid, $decision, $decision === 'tolak' ? $note : null]
+            $reviewNote = $decision === 'tolak' ? $note : null;
+            $historyInsert = mysqli_prepare(
+                $db,
+                'INSERT INTO riwayat_verifikasi (id_pengajuan, id_pemeriksa, keputusan, catatan) VALUES (?, ?, ?, ?)'
             );
+            mysqli_stmt_bind_param($historyInsert, 'iiss', $id, $uid, $decision, $reviewNote);
+            mysqli_stmt_execute($historyInsert);
+            mysqli_stmt_close($historyInsert);
 
             if ($decision === 'terbit') {
                 foreach ($newPublications as [$platform, $link]) {
-                    db_exec(
-                        'INSERT INTO publikasi (id_pengajuan, id_penerbit, media_publikasi, tautan_publikasi, diterbitkan_pada) VALUES (?, ?, ?, ?, ?)',
-                        'iisss',
-                        [$id, $uid, $platform, $link, $pubDate]
+                    $publicationInsert = mysqli_prepare(
+                        $db,
+                        'INSERT INTO publikasi (id_pengajuan, id_penerbit, media_publikasi, tautan_publikasi, diterbitkan_pada) VALUES (?, ?, ?, ?, ?)'
                     );
+                    mysqli_stmt_bind_param($publicationInsert, 'iisss', $id, $uid, $platform, $link, $pubDate);
+                    mysqli_stmt_execute($publicationInsert);
+                    mysqli_stmt_close($publicationInsert);
                 }
             }
 
-            db_exec(
-                'UPDATE pengajuan SET status = ? WHERE id_pengajuan = ?',
-                'si',
-                [$decision, $id]
-            );
+            $statusUpdate = mysqli_prepare($db, 'UPDATE pengajuan SET status = ? WHERE id_pengajuan = ?');
+            mysqli_stmt_bind_param($statusUpdate, 'si', $decision, $id);
+            mysqli_stmt_execute($statusUpdate);
+            mysqli_stmt_close($statusUpdate);
             mysqli_commit($db);
         } catch (Throwable $e) {
             mysqli_rollback($db);
@@ -285,22 +329,26 @@ switch ($action) {
             go('detail.php?id=' . $id);
         }
 
-        $row = db_one(
-            'SELECT status FROM pengajuan WHERE id_pengajuan = ?',
-            'i',
-            [$id]
-        );
+        $rowStatement = mysqli_prepare($db, 'SELECT status FROM pengajuan WHERE id_pengajuan = ?');
+        mysqli_stmt_bind_param($rowStatement, 'i', $id);
+        mysqli_stmt_execute($rowStatement);
+        $rowResult = mysqli_stmt_get_result($rowStatement);
+        $row = mysqli_fetch_assoc($rowResult);
+        mysqli_free_result($rowResult);
+        mysqli_stmt_close($rowStatement);
 
         if (!$row || $row['status'] !== 'terbit') {
             flash('error', 'Tautan tambahan hanya dapat dicatat untuk prestasi yang sudah terbit.');
             go('detail.php?id=' . $id);
         }
 
-        db_exec(
-            'INSERT INTO publikasi (id_pengajuan, id_penerbit, media_publikasi, tautan_publikasi, diterbitkan_pada) VALUES (?, ?, ?, ?, ?)',
-            'iisss',
-            [$id, $uid, $platform, $link, $date]
+        $publicationInsert = mysqli_prepare(
+            $db,
+            'INSERT INTO publikasi (id_pengajuan, id_penerbit, media_publikasi, tautan_publikasi, diterbitkan_pada) VALUES (?, ?, ?, ?, ?)'
         );
+        mysqli_stmt_bind_param($publicationInsert, 'iisss', $id, $uid, $platform, $link, $date);
+        mysqli_stmt_execute($publicationInsert);
+        mysqli_stmt_close($publicationInsert);
         flash('success', 'Tautan publikasi tambahan berhasil dicatat.');
         go('detail.php?id=' . $id);
     }
@@ -320,11 +368,16 @@ switch ($action) {
             go('profile.php');
         }
 
-        $taken = db_one(
-            'SELECT id_pengguna FROM pengguna WHERE (surel = ? OR (nomor_identitas = ? AND ? <> \'\')) AND id_pengguna <> ?',
-            'sssi',
-            [$email, $nim, $nim, $uid]
+        $duplicateStatement = mysqli_prepare(
+            $db,
+            'SELECT id_pengguna FROM pengguna WHERE (surel = ? OR (nomor_identitas = ? AND ? <> \'\')) AND id_pengguna <> ?'
         );
+        mysqli_stmt_bind_param($duplicateStatement, 'sssi', $email, $nim, $nim, $uid);
+        mysqli_stmt_execute($duplicateStatement);
+        $duplicateResult = mysqli_stmt_get_result($duplicateStatement);
+        $taken = mysqli_fetch_assoc($duplicateResult);
+        mysqli_free_result($duplicateResult);
+        mysqli_stmt_close($duplicateStatement);
 
         if ($taken) {
             flash('error', 'Email atau NIM sudah digunakan akun lain.');
@@ -333,17 +386,23 @@ switch ($action) {
 
         if ($password !== '') {
             $hash = password_hash($password, PASSWORD_DEFAULT);
-            db_exec(
-                'UPDATE pengguna SET nama_lengkap = ?, nomor_identitas = ?, surel = ?, kata_sandi = ? WHERE id_pengguna = ?',
-                'ssssi',
-                [$name, $nim ?: null, $email, $hash, $uid]
+            $nimValue = $nim ?: null;
+            $profileUpdate = mysqli_prepare(
+                $db,
+                'UPDATE pengguna SET nama_lengkap = ?, nomor_identitas = ?, surel = ?, kata_sandi = ? WHERE id_pengguna = ?'
             );
+            mysqli_stmt_bind_param($profileUpdate, 'ssssi', $name, $nimValue, $email, $hash, $uid);
+            mysqli_stmt_execute($profileUpdate);
+            mysqli_stmt_close($profileUpdate);
         } else {
-            db_exec(
-                'UPDATE pengguna SET nama_lengkap = ?, nomor_identitas = ?, surel = ? WHERE id_pengguna = ?',
-                'sssi',
-                [$name, $nim ?: null, $email, $uid]
+            $nimValue = $nim ?: null;
+            $profileUpdate = mysqli_prepare(
+                $db,
+                'UPDATE pengguna SET nama_lengkap = ?, nomor_identitas = ?, surel = ? WHERE id_pengguna = ?'
             );
+            mysqli_stmt_bind_param($profileUpdate, 'sssi', $name, $nimValue, $email, $uid);
+            mysqli_stmt_execute($profileUpdate);
+            mysqli_stmt_close($profileUpdate);
         }
 
         $_SESSION['user']['nama_lengkap'] = $name;
@@ -372,16 +431,27 @@ switch ($action) {
             go('users.php#buat-akun');
         }
 
-        if (db_one('SELECT id_pengguna FROM pengguna WHERE surel = ?', 's', [$email])) {
+        $accountStatement = mysqli_prepare($db, 'SELECT id_pengguna FROM pengguna WHERE surel = ?');
+        mysqli_stmt_bind_param($accountStatement, 's', $email);
+        mysqli_stmt_execute($accountStatement);
+        $accountResult = mysqli_stmt_get_result($accountStatement);
+        $accountExists = mysqli_fetch_assoc($accountResult) !== null;
+        mysqli_free_result($accountResult);
+        mysqli_stmt_close($accountStatement);
+
+        if ($accountExists) {
             flash('error', 'Email tersebut sudah terdaftar.');
             go('users.php#buat-akun');
         }
 
-        db_exec(
-            'INSERT INTO pengguna (nama_lengkap, surel, kata_sandi, peran) VALUES (?, ?, ?, \'media\')',
-            'sss',
-            [$name, $email, password_hash($password, PASSWORD_DEFAULT)]
+        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+        $staffInsert = mysqli_prepare(
+            $db,
+            'INSERT INTO pengguna (nama_lengkap, surel, kata_sandi, peran) VALUES (?, ?, ?, \'media\')'
         );
+        mysqli_stmt_bind_param($staffInsert, 'sss', $name, $email, $passwordHash);
+        mysqli_stmt_execute($staffInsert);
+        mysqli_stmt_close($staffInsert);
         flash('success', 'Akun Tim Media berhasil ditambahkan.');
         go('users.php');
     }

@@ -1,6 +1,7 @@
 <?php
 // Menangani proses masuk pengguna.
 require_once __DIR__ . '/includes/app.php';
+global $db;
 
 if (current_user()) {
     go('dashboard.php');
@@ -13,11 +14,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
     $email = mb_strtolower(post('email'));
-    $account = db_one(
-        'SELECT id_pengguna, nama_lengkap, nomor_identitas, surel, kata_sandi, peran FROM pengguna WHERE surel = ?',
-        's',
-        [$email]
+    $accountStatement = mysqli_prepare(
+        $db,
+        'SELECT id_pengguna, nama_lengkap, nomor_identitas, surel, kata_sandi, peran FROM pengguna WHERE surel = ?'
     );
+    mysqli_stmt_bind_param($accountStatement, 's', $email);
+    mysqli_stmt_execute($accountStatement);
+    $accountResult = mysqli_stmt_get_result($accountStatement);
+    $account = mysqli_fetch_assoc($accountResult);
+    mysqli_free_result($accountResult);
+    mysqli_stmt_close($accountStatement);
 
     if ($account && password_verify(post('password'), $account['kata_sandi'])) {
         session_regenerate_id(true);
