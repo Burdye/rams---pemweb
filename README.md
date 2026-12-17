@@ -16,7 +16,7 @@ Recognition and Achievement Management System untuk pendataan prestasi mahasiswa
    mysql -u root -p < database/rams.sql
    ```
 
-2. Sesuaikan host, nama pengguna, kata sandi, dan nama database di `includes/db.php`.
+2. Salin `.env.example` menjadi `.env`, lalu isi `DB_PASSWORD`. Host, nama pengguna, dan nama database dapat disesuaikan di `includes/db.php`.
 3. Untuk membuat akun Tim Media pertama, gunakan contoh SQL yang dikomentari di bagian akhir `database/rams.sql`. Buat hash kata sandi terlebih dahulu, ganti nilai contoh, lalu jalankan perintah `INSERT` secara manual.
 
    Pendaftaran melalui halaman web hanya membuat akun mahasiswa.
