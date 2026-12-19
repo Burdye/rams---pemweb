@@ -1,7 +1,7 @@
 <?php
 // Menampilkan rekap pengajuan untuk Tim Media.
-require_once __DIR__ . '/includes/app.php';
-require_once __DIR__ . '/includes/layout.php';
+require_once dirname(__DIR__) . '/autentikasi.php';
+require_once dirname(__DIR__) . '/komponen/kepala.php';
 global $db;
 require_media();
 
@@ -197,7 +197,7 @@ layout_start('Rekapitulasi', 'report.php');
                         <tr>
                             <td><?= e($row['nama_lengkap']) ?></td>
                             <td>
-                                <a class="table-title" href="detail.php?id=<?= (int)$row['id_pengajuan'] ?>">
+                                <a class="table-title" href="<?= e(rams_url('detail.php')) ?>?id=<?= (int)$row['id_pengajuan'] ?>">
                                     <?= e($row['judul']) ?>
                                 </a>
                             </td>

@@ -1,11 +1,15 @@
 <?php
 // Menampilkan daftar pengajuan sesuai peran pengguna.
-require_once __DIR__ . '/includes/app.php';
-require_once __DIR__ . '/includes/layout.php';
+require_once dirname(__DIR__) . '/autentikasi.php';
+require_once dirname(__DIR__) . '/komponen/kepala.php';
 global $db;
 require_login();
 
-$media = is_media();
+if (!is_media()) {
+    $query = http_build_query($_GET);
+    go('mahasiswa/pengajuan.php' . ($query !== '' ? '?' . $query : ''));
+}
+
 $status = get('status');
 $category = get('kategori');
 $level = get('tingkat');
@@ -16,12 +20,6 @@ $search = get('q');
 $where = [];
 $types = '';
 $params = [];
-
-if (!$media) {
-    $where[] = 'p.id_pengguna = ?';
-    $types .= 'i';
-    $params[] = current_user()['id_pengguna'];
-}
 
 if (in_array($status, ['terkirim', 'tolak', 'terbit'], true)) {
     $where[] = 'p.status = ?';
@@ -78,29 +76,23 @@ $result = mysqli_stmt_get_result($statement);
 $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
 mysqli_free_result($result);
 mysqli_stmt_close($statement);
-layout_start($media ? 'Daftar Pengajuan' : 'Daftar Pengajuan', 'submissions.php');
+layout_start('Daftar Pengajuan', 'submissions.php');
 ?>
 <div class="dashboard-top">
     <div>
         <div class="breadcrumb">
             <span>RAMS</span>
             <b>·</b>
-            <span><?= $media ? 'Tim Media' : 'Mahasiswa' ?></span>
+            <span>Tim Media</span>
             <b>·</b>
-            <span><?= $media ? 'Pengajuan' : 'Daftar Pengajuan' ?></span>
+            <span>Pengajuan</span>
         </div>
-        <h1><?= $media ? 'Daftar pengajuan' : 'Daftar pengajuan' ?></h1>
+        <h1>Daftar pengajuan</h1>
         <p class="page-subtitle">
-            <?= $media
-                ? 'Daftar pengajuan prestasi mahasiswa.'
-                : 'Daftar pengajuan Anda beserta status pemeriksaannya.' ?>
+            Daftar pengajuan prestasi mahasiswa.
         </p>
     </div>
-    <?php if (!$media): ?>
-        <a class="button button-primary" href="application_form.php">
-            <span>＋</span> Pengajuan Baru
-        </a>
-    <?php endif; ?>
+    
 </div>
 
 <section class="panel list-panel">
@@ -144,10 +136,10 @@ layout_start($media ? 'Daftar Pengajuan' : 'Daftar Pengajuan', 'submissions.php'
                 <thead>
                     <tr>
                         <th>Prestasi</th>
-                        <?php if ($media): ?>
+                        
                             <th>Mahasiswa</th>
                             <th>Bukti pendukung</th>
-                        <?php endif; ?>
+                        
                         <th>Kategori / tingkat</th>
                         <th>Tanggal acara</th>
                         <th>Dikirim</th>
@@ -159,12 +151,12 @@ layout_start($media ? 'Daftar Pengajuan' : 'Daftar Pengajuan', 'submissions.php'
                     <?php foreach ($rows as $row): ?>
                         <tr>
                             <td>
-                                <a class="table-title" href="detail.php?id=<?= (int)$row['id_pengajuan'] ?>">
+                                <a class="table-title" href="<?= e(rams_url('detail.php')) ?>?id=<?= (int)$row['id_pengajuan'] ?>">
                                     <?= e($row['judul']) ?>
                                 </a>
                                 <small class="table-secondary"><?= e($row['nama_kegiatan']) ?></small>
                             </td>
-                            <?php if ($media): ?>
+                            
                                 <td><?= e($row['nama_lengkap']) ?></td>
                                 <td>
                                     <?php if ($row['tautan_bukti']): ?>
@@ -175,7 +167,7 @@ layout_start($media ? 'Daftar Pengajuan' : 'Daftar Pengajuan', 'submissions.php'
                                         <span class="table-secondary">—</span>
                                     <?php endif; ?>
                                 </td>
-                            <?php endif; ?>
+                            
                             <td>
                                 <span class="tag tag-neutral"><?= e(ucfirst($row['kategori'])) ?></span>
                                 <small class="table-secondary">
@@ -190,7 +182,7 @@ layout_start($media ? 'Daftar Pengajuan' : 'Daftar Pengajuan', 'submissions.php'
                                 </span>
                             </td>
                             <td>
-                                <a class="button button-outline button-xs" href="detail.php?id=<?= (int)$row['id_pengajuan'] ?>">
+                                <a class="button button-outline button-xs" href="<?= e(rams_url('detail.php')) ?>?id=<?= (int)$row['id_pengajuan'] ?>">
                                     Lihat <span>↗</span>
                                 </a>
                             </td>

@@ -1,8 +1,54 @@
 <?php
-// Menampilkan dan mengelola akun pengguna untuk Tim Media.
-require_once __DIR__ . '/includes/app.php';
-require_once __DIR__ . '/includes/layout.php';
 global $db;
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    require_once dirname(__DIR__) . '/autentikasi.php';
+    [$action, $uid, $media] = mulai_aksi(['create_media']);
+    if (!$media) {
+        http_response_code(403);
+        exit('Aksi ini hanya tersedia untuk Tim Media.');
+    }
+
+    $name = post('nama_lengkap');
+    $email = mb_strtolower(post('email'));
+    $password = post('password');
+    $invalidStaffData = mb_strlen($name) < 3
+        || !filter_var($email, FILTER_VALIDATE_EMAIL)
+        || mb_strlen($password) < 8;
+
+    if ($invalidStaffData) {
+        flash('error', 'Lengkapi nama, email valid, dan kata sandi minimal 8 karakter.');
+        go('users.php#buat-akun');
+    }
+
+    $accountStatement = mysqli_prepare($db, 'SELECT id_pengguna FROM pengguna WHERE surel = ?');
+    mysqli_stmt_bind_param($accountStatement, 's', $email);
+    mysqli_stmt_execute($accountStatement);
+    $accountResult = mysqli_stmt_get_result($accountStatement);
+    $accountExists = mysqli_fetch_assoc($accountResult) !== null;
+    mysqli_free_result($accountResult);
+    mysqli_stmt_close($accountStatement);
+
+    if ($accountExists) {
+        flash('error', 'Email tersebut sudah terdaftar.');
+        go('users.php#buat-akun');
+    }
+
+    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+    $staffInsert = mysqli_prepare(
+        $db,
+        'INSERT INTO pengguna (nama_lengkap, surel, kata_sandi, peran) VALUES (?, ?, ?, \'media\')'
+    );
+    mysqli_stmt_bind_param($staffInsert, 'sss', $name, $email, $passwordHash);
+    mysqli_stmt_execute($staffInsert);
+    mysqli_stmt_close($staffInsert);
+    flash('success', 'Akun Tim Media berhasil ditambahkan.');
+    go('users.php');
+}
+?>
+<?php
+// Menampilkan dan mengelola akun pengguna untuk Tim Media.
+require_once dirname(__DIR__) . '/autentikasi.php';
+require_once dirname(__DIR__) . '/komponen/kepala.php';
 require_media();
 
 $staffResult = mysqli_query(
@@ -121,7 +167,7 @@ layout_start('Pengguna', 'users.php');
             </div>
             <button class="create-staff-dialog-close" type="button" data-close-create-staff aria-label="Tutup dialog">×</button>
         </div>
-        <form class="create-staff-form" action="action.php" method="post">
+        <form class="create-staff-form" action="<?= e(rams_url('media/pengguna.php')) ?>" method="post">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="action" value="create_media">
             <div class="form-stack">

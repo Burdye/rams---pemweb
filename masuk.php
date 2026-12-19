@@ -1,6 +1,6 @@
 <?php
 // Menangani proses masuk pengguna.
-require_once __DIR__ . '/includes/app.php';
+require_once __DIR__ . '/autentikasi.php';
 global $db;
 
 if (current_user()) {
@@ -10,30 +10,7 @@ if (current_user()) {
 $notice = take_flash();
 $error = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verify_csrf();
-
-    $email = mb_strtolower(post('email'));
-    $accountStatement = mysqli_prepare(
-        $db,
-        'SELECT id_pengguna, nama_lengkap, nomor_identitas, surel, kata_sandi, peran FROM pengguna WHERE surel = ?'
-    );
-    mysqli_stmt_bind_param($accountStatement, 's', $email);
-    mysqli_stmt_execute($accountStatement);
-    $accountResult = mysqli_stmt_get_result($accountStatement);
-    $account = mysqli_fetch_assoc($accountResult);
-    mysqli_free_result($accountResult);
-    mysqli_stmt_close($accountStatement);
-
-    if ($account && password_verify(post('password'), $account['kata_sandi'])) {
-        session_regenerate_id(true);
-        unset($account['kata_sandi']);
-        $_SESSION['user'] = $account;
-        go('dashboard.php');
-    }
-
-    $error = 'Email atau kata sandi tidak cocok.';
-}
+$error = proses_masuk();
 ?>
 <!doctype html>
 <html lang="id">
@@ -42,37 +19,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk · RAMS</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="stylesheet" href="assets/css/brand.css">
-    <link rel="stylesheet" href="assets/css/gold-theme.css">
+    <link rel="stylesheet" href="<?= e(rams_url('aset/css/gaya.css')) ?>">
 </head>
 <body class="auth-body">
     <div class="auth-frame">
         <aside class="auth-aside">
-            <img class="auth-geometric-art" src="assets/images/auth-geometric-art.svg" alt="" aria-hidden="true">
+            <img class="auth-geometric-art" src="<?= e(rams_url('aset/gambar/auth-geometric-art.svg')) ?>" alt="" aria-hidden="true">
             <div class="auth-gallery-heading">
                 <span>CAPAIAN MAHASISWA</span>
                 <p>Prestasi mahasiswa Universitas Pendidikan Ganesha.</p>
             </div>
             <div class="auth-achievement-gallery">
                 <figure class="auth-achievement auth-achievement-one">
-                    <img src="assets/images/auth-achievement-finalist.jpg" alt="Poster capaian mahasiswa sebagai Top 30 Finalis IYEEA 2026">
+                    <img src="<?= e(rams_url('aset/gambar/auth-achievement-finalist.jpg')) ?>" alt="Poster capaian mahasiswa sebagai Top 30 Finalis IYEEA 2026">
                 </figure>
                 <figure class="auth-achievement auth-achievement-two">
-                    <img src="assets/images/auth-achievement-research.jpg" alt="Poster capaian mahasiswa dengan Gold Medal dan Best Presentation pada YESC 2026">
+                    <img src="<?= e(rams_url('aset/gambar/auth-achievement-research.jpg')) ?>" alt="Poster capaian mahasiswa dengan Gold Medal dan Best Presentation pada YESC 2026">
                 </figure>
             </div>
         </aside>
 
         <main class="auth-main">
-            <a class="auth-form-brand" href="login.php" aria-label="RAMS">
-                <img src="assets/images/logo-sistem-informasi.png" alt="">
+            <a class="auth-form-brand" href="<?= e(rams_url('login.php')) ?>" aria-label="RAMS">
+                <img src="<?= e(rams_url('aset/gambar/logo-sistem-informasi.png')) ?>" alt="">
                 <span>RAMS</span>
             </a>
             <div class="auth-card">
                 <nav class="auth-mode-toggle" aria-label="Pilih halaman autentikasi">
-                    <a class="is-active" href="login.php" aria-current="page">Masuk</a>
-                    <a href="register.php">Daftar</a>
+                    <a class="is-active" href="<?= e(rams_url('login.php')) ?>" aria-current="page">Masuk</a>
+                    <a href="<?= e(rams_url('register.php')) ?>">Daftar</a>
                 </nav>
                 <div class="auth-intro">
                     <h1>Masuk ke RAMS</h1>
@@ -123,6 +98,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <footer class="auth-copyright">© Universitas Pendidikan Ganesha</footer>
         </main>
     </div>
-    <script src="assets/js/app.js" defer></script>
+    <script src="<?= e(rams_url('aset/js/skrip.js')) ?>" defer></script>
 </body>
 </html>

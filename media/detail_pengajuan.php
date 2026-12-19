@@ -1,9 +1,14 @@
 <?php
 // Menampilkan detail pengajuan dan riwayat pemeriksaannya.
-require_once __DIR__ . '/includes/app.php';
-require_once __DIR__ . '/includes/layout.php';
+require_once dirname(__DIR__) . '/autentikasi.php';
+require_once dirname(__DIR__) . '/komponen/kepala.php';
 global $db;
 require_login();
+
+if (!is_media()) {
+    $query = http_build_query($_GET);
+    go('mahasiswa/detail_pengajuan.php' . ($query !== '' ? '?' . $query : ''));
+}
 
 $id = (int)get('id', '0');
 $detailStatement = mysqli_prepare(
@@ -56,25 +61,22 @@ $publicationResult = mysqli_stmt_get_result($publicationStatement);
 $publications = mysqli_fetch_all($publicationResult, MYSQLI_ASSOC);
 mysqli_free_result($publicationResult);
 mysqli_stmt_close($publicationStatement);
-$canEdit = !is_media()
-    && $row['status'] !== 'terbit'
-    && ($row['status'] === 'tolak' || !$history);
 
 layout_start('Detail Pengajuan', 'submissions.php');
 ?>
 <div class="dashboard-top">
     <div>
         <div class="breadcrumb">
-            <a href="dashboard.php">Beranda</a>
+            <a href="<?= e(rams_url('dashboard.php')) ?>">Beranda</a>
             <b>·</b>
-            <a href="submissions.php">Pengajuan</a>
+            <a href="<?= e(rams_url('submissions.php')) ?>">Pengajuan</a>
             <b>·</b>
             <span>Detail</span>
         </div>
         <h1>Detail prestasi</h1>
         <p class="page-subtitle">Informasi lengkap pengajuan dan riwayat pemeriksaannya.</p>
     </div>
-    <a class="button button-secondary" href="submissions.php">← Kembali</a>
+    <a class="button button-secondary" href="<?= e(rams_url('submissions.php')) ?>">← Kembali</a>
 </div>
 
 <div class="detail-grid">
@@ -132,7 +134,6 @@ layout_start('Detail Pengajuan', 'submissions.php');
                 <?php endif; ?>
             </div>
 
-            <?php if (is_media()): ?>
                 <div class="student-credit">
                     <span class="avatar avatar-small"><?= e(initials($row['nama_lengkap'])) ?></span>
                     <div>
@@ -141,7 +142,7 @@ layout_start('Detail Pengajuan', 'submissions.php');
                     </div>
                     <span class="student-nim"><?= e($row['nomor_identitas'] ?: 'Tim Media') ?></span>
                 </div>
-            <?php endif; ?>
+            
         </section>
 
         <section class="panel timeline-panel">
@@ -180,7 +181,7 @@ layout_start('Detail Pengajuan', 'submissions.php');
             <?php endif; ?>
         </section>
 
-        <?php if ($publications || (is_media() && $row['status'] === 'terbit')): ?>
+        <?php if ($publications || $row['status'] === 'terbit'): ?>
             <section class="panel publication-panel">
                 <div class="panel-heading">
                     <div class="panel-title">
@@ -212,8 +213,8 @@ layout_start('Detail Pengajuan', 'submissions.php');
                     </div>
                 <?php endif; ?>
 
-                <?php if (is_media() && $row['status'] === 'terbit'): ?>
-                    <form class="add-publication" action="action.php" method="post">
+                <?php if ($row['status'] === 'terbit'): ?>
+                    <form class="add-publication" action="<?= e(rams_url('aksi/simpan_publikasi.php')) ?>" method="post">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="action" value="add_publication">
                         <input type="hidden" name="id_pengajuan" value="<?= $id ?>">
@@ -234,7 +235,7 @@ layout_start('Detail Pengajuan', 'submissions.php');
     </div>
 
     <aside class="detail-side">
-        <?php if (is_media() && $row['status'] === 'terkirim'): ?>
+        <?php if ($row['status'] === 'terkirim'): ?>
             <section class="panel review-panel">
                 <div class="review-heading">
                     <span class="review-badge">✓</span>
@@ -244,7 +245,7 @@ layout_start('Detail Pengajuan', 'submissions.php');
                     </div>
                 </div>
 
-                <form action="action.php" method="post" data-review-form>
+                <form action="<?= e(rams_url('aksi/tolak_pengajuan.php')) ?>" method="post" data-review-form>
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="action" value="review_application">
                     <input type="hidden" name="id_pengajuan" value="<?= $id ?>">
@@ -316,24 +317,6 @@ layout_start('Detail Pengajuan', 'submissions.php');
                     </p>
                 </div>
 
-                <?php if ($canEdit): ?>
-                    <a class="button button-primary button-wide" href="application_form.php?id=<?= $id ?>">
-                        Perbaiki pengajuan <span>→</span>
-                    </a>
-                <?php endif; ?>
-
-                <?php if (!is_media() && $row['status'] === 'terkirim' && !$history): ?>
-                    <form
-                        action="action.php"
-                        method="post"
-                        data-confirm="Hapus pengajuan ini? Tindakan ini tidak dapat dibatalkan."
-                    >
-                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                        <input type="hidden" name="action" value="delete_application">
-                        <input type="hidden" name="id_pengajuan" value="<?= $id ?>">
-                        <button class="button button-quiet button-wide" type="submit">Hapus pengajuan</button>
-                    </form>
-                <?php endif; ?>
             </section>
         <?php endif; ?>
 

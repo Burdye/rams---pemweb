@@ -56,52 +56,14 @@ function layout_start(string $title, string $active = ''): void
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="assets/css/style.css">
-        <link rel="stylesheet" href="assets/css/brand.css">
-        <link rel="stylesheet" href="assets/css/gold-theme.css">
+        <link rel="stylesheet" href="<?= e(rams_url('aset/css/gaya.css')) ?>">
     </head>
     <body>
     <div class="app-shell">
-        <aside class="sidebar" id="sidebar">
-            <a class="brand" href="dashboard.php">
-                <img class="brand-logo" src="assets/images/logo-sistem-informasi.png" alt="Logo Sistem Informasi Universitas Pendidikan Ganesha">
-                <span>
-                    <b>RAMS</b>
-                    <small>Sistem Informasi Prestasi<br>Mahasiswa</small>
-                </span>
-            </a>
-
-            <div class="nav-caption">MENU <?= is_media() ? 'MEDIA' : 'MAHASISWA' ?></div>
-            <nav class="side-nav">
-                <?php foreach ($links as [$href, $label, $icon]): ?>
-                    <a class="nav-link <?= $active === $href ? 'active' : '' ?>" href="<?= e($href) ?>">
-                        <span class="nav-icon"><?= nav_icon($icon) ?></span>
-                        <?= e($label) ?>
-                    </a>
-                <?php endforeach; ?>
-            </nav>
-
-            <div class="sidebar-spacer"></div>
-            <a
-                class="sidebar-promo"
-                href="<?= is_media() ? 'submissions.php?status=terkirim' : 'application_form.php' ?>"
-                aria-label="<?= is_media() ? 'Tinjau pengajuan prestasi' : 'Ajukan prestasi baru' ?>"
-            >
-                <div class="promo-orbit"></div>
-                <span class="eyebrow">SISTEM INFORMASI</span>
-                <h3><?= is_media() ? 'Tinjau Pengajuan' : 'Tambah Prestasi' ?></h3>
-                <p><?= is_media()
-                    ? 'Periksa pengajuan dan catat informasi publikasinya.'
-                    : 'Kirim prestasi akademik atau nonakademik.' ?></p>
-                <span class="promo-arrow" aria-hidden="true">↗</span>
-            </a>
-
-            <a class="nav-link logout-link" href="logout.php">
-                <span class="nav-icon"><?= nav_icon('logout') ?></span>
-                Keluar
-            </a>
-        </aside>
-
+    <?php
+    require_once __DIR__ . '/navigasi.php';
+    tampilkan_navigasi($links, $active);
+    ?>
         <main class="main-area">
             <header class="topbar">
                 <button class="menu-toggle" type="button" aria-label="Buka menu" data-menu-toggle>☰</button>
@@ -136,7 +98,7 @@ function layout_start(string $title, string $active = ''): void
                                     <small><?= is_media() ? 'Tim Media' : 'Mahasiswa' ?></small>
                                 </span>
                             </div>
-                            <a class="user-menu-link" role="menuitem" href="profile.php">
+                            <a class="user-menu-link" role="menuitem" href="<?= e(rams_url('profile.php')) ?>">
                                 <span><?= nav_icon('user') ?></span>
                                 Profil dan keamanan
                             </a>
@@ -144,7 +106,7 @@ function layout_start(string $title, string $active = ''): void
                                 <span>Versi aplikasi</span>
                                 <b>RAMS 1.0.0</b>
                             </div>
-                            <a class="user-menu-link user-menu-logout" role="menuitem" href="logout.php">
+                            <a class="user-menu-link user-menu-logout" role="menuitem" href="<?= e(rams_url('logout.php')) ?>">
                                 <span><?= nav_icon('logout') ?></span>
                                 Keluar
                             </a>
@@ -166,12 +128,5 @@ function layout_start(string $title, string $active = ''): void
 
 function layout_end(): void
 {
-    ?>
-            </section>
-        </main>
-    </div>
-    <script src="assets/js/app.js" defer></script>
-    </body>
-    </html>
-    <?php
+    require __DIR__ . '/kaki.php';
 }

@@ -1,7 +1,7 @@
 <?php
-// Menampilkan formulir untuk membuat atau memperbaiki pengajuan.
-require_once __DIR__ . '/includes/app.php';
-require_once __DIR__ . '/includes/layout.php';
+// Menampilkan formulir untuk membuat pengajuan.
+require_once dirname(__DIR__) . '/autentikasi.php';
+require_once dirname(__DIR__) . '/komponen/kepala.php';
 global $db;
 require_login();
 
@@ -10,65 +10,34 @@ if (is_media()) {
 }
 
 $id = (int)get('id', '0');
-$record = null;
-$mode = $id ? 'edit' : 'new';
-
 if ($id) {
-    $userId = (int)current_user()['id_pengguna'];
-    $recordStatement = mysqli_prepare($db, 'SELECT * FROM pengajuan WHERE id_pengajuan = ? AND id_pengguna = ?');
-    mysqli_stmt_bind_param($recordStatement, 'ii', $id, $userId);
-    mysqli_stmt_execute($recordStatement);
-    $recordResult = mysqli_stmt_get_result($recordStatement);
-    $record = mysqli_fetch_assoc($recordResult);
-    mysqli_free_result($recordResult);
-    mysqli_stmt_close($recordStatement);
-
-    if (!$record) {
-        http_response_code(404);
-        exit('Pengajuan tidak ditemukan.');
-    }
-
-    $historyStatement = mysqli_prepare(
-        $db,
-        'SELECT id_verifikasi FROM riwayat_verifikasi WHERE id_pengajuan = ? LIMIT 1'
-    );
-    mysqli_stmt_bind_param($historyStatement, 'i', $id);
-    mysqli_stmt_execute($historyStatement);
-    $historyResult = mysqli_stmt_get_result($historyStatement);
-    $hasHistory = mysqli_fetch_assoc($historyResult) !== null;
-    mysqli_free_result($historyResult);
-    mysqli_stmt_close($historyStatement);
-
-    if ($record['status'] === 'terbit' || ($record['status'] === 'terkirim' && $hasHistory)) {
-        flash('error', 'Pengajuan ini sudah memiliki riwayat pemeriksaan dan tidak dapat diubah.');
-        go('detail.php?id=' . $id);
-    }
+    go('mahasiswa/ubah_pengajuan.php?id=' . $id);
 }
 
+$record = null;
+
 $subs = category_subcategories();
-layout_start($mode === 'edit' ? 'Perbaiki Pengajuan' : 'Pengajuan Baru', 'application_form.php');
+layout_start('Pengajuan Baru', 'application_form.php');
 ?>
 <div class="dashboard-top">
     <div>
         <div class="breadcrumb">
-            <a href="dashboard.php">Beranda</a>
+            <a href="<?= e(rams_url('dashboard.php')) ?>">Beranda</a>
             <b>·</b>
-            <span><?= $mode === 'edit' ? 'Perbaiki Pengajuan' : 'Pengajuan Baru' ?></span>
+            <span>Pengajuan Baru</span>
         </div>
-        <h1><?= $mode === 'edit' ? 'Perbaiki pengajuan' : 'Pengajuan prestasi' ?></h1>
+        <h1>Pengajuan prestasi</h1>
         <p class="page-subtitle">
-            <?= $mode === 'edit'
-                ? 'Perbaiki data prestasi yang ditolak, kemudian kirim ulang.'
-                : 'Masukkan data prestasi yang akan diajukan kepada Tim Media.' ?>
+            Masukkan data prestasi yang akan diajukan kepada Tim Media.
         </p>
     </div>
-    <a class="text-link" href="submissions.php">← Kembali ke riwayat prestasi</a>
+    <a class="text-link" href="<?= e(rams_url('submissions.php')) ?>">← Kembali ke riwayat prestasi</a>
 </div>
 
-<form class="panel application-panel" method="post" action="action.php">
+<form class="panel application-panel" method="post" action="<?= e(rams_url('aksi/simpan_pengajuan.php')) ?>">
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
     <input type="hidden" name="action" value="save_application">
-    <input type="hidden" name="id_pengajuan" value="<?= (int)($record['id_pengajuan'] ?? 0) ?>">
+    <input type="hidden" name="id_pengajuan" value="0">
 
     <div class="panel-heading form-panel-heading">
         <div class="panel-title">
@@ -156,9 +125,9 @@ layout_start($mode === 'edit' ? 'Perbaiki Pengajuan' : 'Pengajuan Baru', 'applic
     </div>
 
     <div class="form-actions">
-        <a class="button button-secondary" href="submissions.php">Batal</a>
+        <a class="button button-secondary" href="<?= e(rams_url('submissions.php')) ?>">Batal</a>
         <button class="button button-primary" type="submit">
-            <?= $mode === 'edit' ? 'Kirim ulang pengajuan' : 'Kirim pengajuan' ?>
+            Kirim pengajuan
             <span>→</span>
         </button>
     </div>

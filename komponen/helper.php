@@ -1,72 +1,54 @@
 <?php
+
 declare(strict_types=1);
 
-// Menyediakan sesi, autentikasi, validasi, dan helper umum aplikasi.
-date_default_timezone_set('Asia/Makassar');
-
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_name('rams_session');
-    session_set_cookie_params([
-        'httponly' => true,
-        'secure' => !empty($_SERVER['HTTPS']),
-        'samesite' => 'Lax',
-    ]);
-    session_start();
-}
-
-require_once __DIR__ . '/db.php';
+// Fungsi umum untuk tampilan, alamat, dan data aplikasi.
 
 function e(mixed $value): string
 {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
-function current_user(): ?array
+// Menghasilkan alamat aplikasi untuk pemasangan di root maupun subdirektori.
+function rams_url(string $path): string
 {
-    return $_SESSION['user'] ?? null;
-}
+    $routes = [
+        'login.php' => 'masuk.php',
+        'register.php' => 'daftar.php',
+        'logout.php' => 'keluar.php',
+        'dashboard.php' => is_media() ? 'media/dasbor.php' : 'mahasiswa/dasbor.php',
+        'submissions.php' => is_media() ? 'media/pengajuan.php' : 'mahasiswa/pengajuan.php',
+        'detail.php' => is_media() ? 'media/detail_pengajuan.php' : 'mahasiswa/detail_pengajuan.php',
+        'application_form.php' => str_contains($path, '?id=')
+            ? 'mahasiswa/ubah_pengajuan.php'
+            : 'mahasiswa/tambah_pengajuan.php',
+        'history.php' => 'mahasiswa/pengajuan.php?halaman=riwayat',
+        'profile.php' => 'index.php?halaman=profil',
+        'report.php' => 'media/laporan.php',
+        'users.php' => 'media/pengguna.php',
+    ];
+    $end = strcspn($path, '?#');
+    $name = substr($path, 0, $end);
+    $destination = $routes[$name] ?? $name;
+    $suffix = substr($path, $end);
+    $path = $destination . (str_contains($destination, '?') && str_starts_with($suffix, '?') ? '&' . substr($suffix, 1) : $suffix);
 
-function is_media(): bool
-{
-    return (current_user()['peran'] ?? '') === 'media';
-}
+    $script = str_replace('\\', '/', $_SERVER['SCRIPT_FILENAME'] ?? '');
+    $root = str_replace('\\', '/', dirname(__DIR__));
+    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
+    $relative = str_starts_with($script, $root . '/') ? substr($script, strlen($root) + 1) : '';
+    $suffix = '/' . $relative;
+    $base = $relative !== '' && str_ends_with($scriptName, $suffix)
+        ? substr($scriptName, 0, -strlen($suffix))
+        : rtrim(dirname($scriptName), '/');
 
-function require_login(): void
-{
-    if (!current_user()) {
-        go('login.php');
-    }
-}
-
-function require_media(): void
-{
-    require_login();
-
-    if (!is_media()) {
-        http_response_code(403);
-        exit('Halaman ini hanya dapat diakses Tim Media.');
-    }
+    return $base . '/' . $path;
 }
 
 function go(string $path): never
 {
-    header('Location: ' . $path);
+    header('Location: ' . rams_url($path));
     exit;
-}
-
-function csrf_token(): string
-{
-    return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
-}
-
-function verify_csrf(): void
-{
-    $token = $_POST['csrf_token'] ?? '';
-
-    if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
-        http_response_code(419);
-        exit('Sesi formulir kedaluwarsa. Muat ulang halaman untuk melanjutkan.');
-    }
 }
 
 function flash(string $type, string $message): void
@@ -124,6 +106,7 @@ function category_subcategories(): array
         'nonakademik' => ['Olahraga', 'Seni dan budaya', 'Kewirausahaan', 'Kepemimpinan', 'Minat dan bakat'],
     ];
 }
+
 function valid_http_url(string $value): bool
 {
     $isValidUrl = filter_var($value, FILTER_VALIDATE_URL) !== false;
